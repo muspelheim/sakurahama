@@ -8,9 +8,9 @@ namespace Street
     {
         const int Rate = 44100;
         static System.Random rng = new System.Random(5);
-        public static AudioClip Shot, Pump, Insert, Splat, Groan, Step, Bell, Chime, Hurt, Kill, Sea, Rumble, Pistol, Rifle, MagOut,
-            Swing, Slice, Gush, Unsheathe, Clang, Jump, Land, Pick, Fit, Dash, Slow, Click, Boom, Crackle, Spit, Roar, Coin, Can, Taiko,
-            Ting, Meow, Saw, Whistle, Horn, Bark;
+        public static AudioClip Voice, Shot, Pump, Insert, Splat, Groan, Step, Bell, Chime, Hurt, Kill, Sea, Rumble, Pistol, Rifle,
+            MagOut, Swing, Slice, Gush, Unsheathe, Clang, Jump, Land, Pick, Fit, Dash, Slow, Click, Boom, Crackle, Spit, Roar, Coin,
+            Can, Taiko, Ting, Meow, Saw, Whistle, Horn, Bark;
         static AudioSource[] pool;
         static int next;
 
@@ -205,6 +205,18 @@ namespace Street
                 + N() * 0.05f) * Mathf.Clamp01(t * 30) * Mathf.Clamp01((0.7f - t) * 9));
             Horn = Make("Horn", 1.5f, t => (Sin(311, t) + Sin(370, t) + 0.5f * Sin(622, t)
                 + 0.4f * Sin(740, t)) * 0.18f * Mathf.Clamp01(t * 16) * Mathf.Clamp01((1.5f - t) * 4));
+            // A sung "ah": a buzz through three formants, with vibrato.
+            Voice = Make("Voice", 0.62f, t =>
+            {
+                float f0 = 262 * (1 + 0.012f * Mathf.Sin(t * 36) * Mathf.Clamp01(t * 5)), s = 0;
+                for (int h = 1; h <= 14; h++)
+                {
+                    float f = f0 * h, a = Mathf.Exp(-Mathf.Pow((f - 760) / 170, 2)) + 0.55f * Mathf.Exp(-Mathf.Pow((f - 1220) / 200, 2))
+                        + 0.25f * Mathf.Exp(-Mathf.Pow((f - 2650) / 350, 2)) + 0.10f;
+                    s += a / Mathf.Sqrt(h) * Mathf.Sin(2 * Mathf.PI * 262 * h * t + h * 0.333f * Mathf.Sin(t * 36) * Mathf.Clamp01(t * 5));
+                }
+                return s * 0.26f * Mathf.Clamp01(t * 28) * Mathf.Clamp01((0.62f - t) * 7);
+            });
             pool = null;
         }
 

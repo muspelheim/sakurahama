@@ -60,9 +60,10 @@ namespace Street
             kind = k;
             nav = GetComponent<NavMeshAgent>();
             var b0 = Breed = Breed.Of(k);
+            if (Big) Lord = Casting;
             var tune = Perks.Now;
             speed = (Random.Range(b0.slow, b0.fast) + Mathf.Min(wave, 12) * 0.06f) * tune.foeSpeed;
-            Hp = MaxHp = (b0.hp + wave * b0.more) * tune.foeHp;
+            Hp = MaxHp = (b0.hp + wave * b0.more) * tune.foeHp * (Big ? Part.hp : 1);
             nav.speed = speed;
             nav.acceleration = 14;
             nav.angularSpeed = 260;
@@ -71,7 +72,7 @@ namespace Street
             float s = Random.Range(b0.small, b0.tall) * (Big ? 1 : tune.foeSize);
             anim.transform.localScale = Vector3.one * s;
             Equip(k);
-            var c = b0.Coloured;
+            var c = Big ? Part.coat : b0.Coloured;
             Flesh = new Flesh(skins);
             for (int i = 0; i < tinted.Length; i++) Flesh.Tint(tinted[i], tintedSlot[i], c);
             Flesh.Flush();
@@ -83,6 +84,7 @@ namespace Street
             anim.SetFloat("Offset", Random.value);
             groan = Time.time + Random.Range(1f, 7f);
             Skeleton();
+            if (Big) Dress();
             Temper();
             if (tune.foeHead != 1 && !Big) headBone.localScale = Vector3.one * tune.foeHead;
             if (tune.strike > 0 && !Big && Random.value < tune.strike) Picket();
@@ -283,6 +285,7 @@ namespace Street
             bool head = i == 2, edge = b.style == Style.Blade || b.style == Style.Knife;
             if (Alive && !b.fate && Deflect(b, i)) return;
             if (Alive && Open) b.damage *= 1.5f;
+            if (Alive) Beat(ref b);
             if (Alive) Perks.Struck(this, ref b, i);
             if (Alive && !b.fate && Guarded(ref b, i))
             {

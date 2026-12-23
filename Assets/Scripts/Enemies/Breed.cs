@@ -50,8 +50,7 @@ namespace Street
                 from = 4, often = 1.4f, oftener = 0.4f, jp = "時給九百円の侍", title = "САМУРАЙ НА ПОЛСТАВКИ",
                 about = "Отбивает пули. По ногам не отбивает." },
             new Breed { name = "Boss", slow = 1.9f, fast = 1.9f, hp = 3900, more = 158, leg = 0.13f, arm = 0.13f,
-                small = Zombie.BossScale, tall = Zombie.BossScale, price = 5000, coat = new Color(0.12f, 0.36f, 0.24f), quick = 0,
-                thrower = 0, helmet = 420, armour = 700, pads = 220 },
+                small = Zombie.BossScale, tall = Zombie.BossScale, price = 5000, quick = 0, thrower = 0 },   // the rest is in Role.cs
         };
         public static Breed Of(ZombieKind k) => all[(int)k];
         public static int Count => all.Length;

@@ -271,6 +271,7 @@ namespace Street
                 yield return Clean();
             }
             yield return Visits(Do);
+            yield return Bosses(Do);
             log.WriteLine($"END toys {n}");
             Application.Quit();
         }

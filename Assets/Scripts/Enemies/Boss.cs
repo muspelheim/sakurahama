@@ -7,12 +7,17 @@ namespace Street
     /// A leg that is shot gives way, then comes off: from there on he crawls, and the fight becomes a different one.
     public partial class Zombie
     {
-        enum Move { Asleep, Walk, Slam, Sweep, Leap, Call, Rest, Stagger, Hurl, Swat, Dive }
+        enum Move { Asleep, Walk, Slam, Sweep, Leap, Call, Rest, Stagger, Hurl, Swat, Dive, Volley, Coins, Pull }
         Move act = Move.Asleep;
-        float actAt, actEnd, nextLeap, nextCall, nextHurl, nextDive, smashAt, ringAt = -9, ringR;
-        bool done, ringHit, kneel, butt;
+        float actAt, actEnd, nextLeap, nextCall, nextHurl, nextDive, smashAt;
+        bool done, kneel, butt;
         int phase;
-        Vector3 leapFrom, leapTo, ringFrom;
+        Vector3 leapFrom, leapTo;
+
+        /// Shock waves on their way.
+        class Wave { public Vector3 from; public float at; }
+
+        readonly List<Wave> waves = new List<Wave>();
         /// Has the fight with him begun?
         public bool Awake_ => act != Move.Asleep;
         /// On one knee, or flat on his face after a dive: now it hurts more.
@@ -31,6 +36,10 @@ namespace Street
             nextCall = Time.time + 14;
             nextHurl = Time.time + 5;
             nextDive = 0;
+            nextCoins = Time.time + 7;
+            nextVolley = Time.time + 3.5f;
+            nextPull = Time.time + 12;
+            Role.Enter(Lord);
             nav.radius = 0.6f;
             nav.avoidancePriority = 5;
             Sfx.Play(Sfx.Roar, transform.position, 1, 1);
@@ -79,6 +88,11 @@ namespace Street
             switch (act)
             {
                 case Move.Walk:
+                    if (Star)
+                    {
+                        Concert(p, to, dist, now, crawl);
+                        break;
+                    }
                     nav.isStopped = false;
                     nav.speed = crawl ? (dist > 12 ? 4.4f : 2.8f) * Pace * (0.35f
                         + 0.95f * Mathf.Abs(Mathf.Sin(stroke * Mathf.PI * 2))) * (Hands == 0 ? 0.6f : 1) : (dist > 14 ? 5.2f
@@ -90,14 +104,17 @@ namespace Street
                     }
                     if (dist > 0.1f && dist < 9) Turn(to, crawl ? 110 : 170);
                     float off = Vector3.Angle(transform.forward, to);
-                    bool hurl = now > nextHurl && dist > 6.5f && dist < 21 && Hands > 0 && Sees(p) && Junk.Flying == 0;
+                    bool hurl = !Robot && now > nextHurl && dist > 6.5f && dist < 21 && Hands > 0 && Sees(p) && Junk.Flying == 0;
                     if (now > nextCall && Game.I.Alive.Count < 6)
-                        Go(Move.Call, 1.7f);
+                        Begin(Move.Call, 1.7f);
+                    else if (Robot && Machine(p, to, dist, off, now, crawl))
+                    {
+                    }
                     else if (crawl)
                     {
                         if (dist < 3.5f && off < 60)
                         {
-                            Go(Move.Swat, SwatWind + 0.9f);
+                            Begin(Move.Swat, SwatWind + 0.9f);
                             attackAt = strikeAt = now + SwatWind / Pace;
                             attackEnd = strikeAt + 0.4f;
                             reach = 3.9f;
@@ -106,7 +123,7 @@ namespace Street
                         }
                         else if (now > nextDive && dist > 4 && dist < 12 && off < 50 && Sees(p))
                         {
-                            Go(Move.Dive, DiveWind + DiveTime + 0.05f);
+                            Begin(Move.Dive, DiveWind + DiveTime + 0.05f);
                             Sfx.Play(Sfx.Roar, transform.position, 1, 1.2f);
                             if (Hud.I) Hud.I.Shout("出張サービス！！", Core + Vector3.up * 1.2f, 2);
                         }
@@ -115,7 +132,7 @@ namespace Street
                     else if (now > nextLeap && !Limping && dist > 5 && dist < 17
                         && UnityEngine.AI.NavMesh.SamplePosition(p.transform.position, out var h, 1.5f, -1))
                     {
-                        Go(Move.Leap, LeapWind + LeapFly + 0.9f);
+                        Begin(Move.Leap, LeapWind + LeapFly + 0.9f);
                         leapFrom = transform.position;
                         leapTo = h.position;
                         Act("Leap");
@@ -127,7 +144,7 @@ namespace Street
                     {
                         bool wide = !gone[7] && Random.value < 0.45f;
                         butt = gone[7];
-                        Go(wide ? Move.Sweep : Move.Slam, (wide ? SweepWind : SlamWind) + 1.0f);
+                        Begin(wide ? Move.Sweep : Move.Slam, (wide ? SweepWind : SlamWind) + 1.0f);
                         Act(wide ? "Sweep" : "Slam");
                         attackAt = now + (wide ? SweepWind : SlamWind) / Pace;
                         reach = wide ? 4.4f : 3.9f;
@@ -219,8 +236,7 @@ namespace Street
                         nextCall = now + (phase >= 2 ? 13 : 19);
                         Sfx.Play(Sfx.Bell, transform.position, 1, 0.8f);
                         if (Hud.I) Hud.I.Shout("いらっしゃいませ！！", Core + Vector3.up * 1.4f, 2);
-                        Manga.I?.Say(Manga.Who.Boss, crawl ? "КТО-НИБУДЬ! ПОДАЙТЕ МНЕ СТРЕМЯНКУ! И НОГУ!" : phase == 0
-                            ? "ПЕРСОНАЛ! К НАМ ПОКУПАТЕЛЬ!" : "ВТОРАЯ КАССА! СРОЧНО! ВТОРАЯ КАССА!", 1);
+                        Manga.I?.Say(Manga.Who.Boss, crawl ? Part.crawlCall : phase == 0 ? Part.call : Part.moreCall, 1);
                         Game.I.Reinforce(3 + phase, transform.position);
                     }
                     break;
@@ -307,6 +323,9 @@ namespace Street
                             }
                     }
                     break;
+                case Move.Volley: Volley(p, t); break;
+                case Move.Coins: Coins(p, to, t, now); break;
+                case Move.Pull: Pull(p, to, dist, t); break;
                 case Move.Stagger: case Move.Rest: Still(); break;
             }
             if (act != Move.Walk && now > actEnd)
@@ -339,19 +358,6 @@ namespace Street
                 groan = now + Random.Range(5f, 9f);
                 Sfx.Play(Sfx.Groan, transform.position, 0.9f, 0.55f);
             }
-            void Go(Move m, float len)
-            {
-                act = m;
-                actAt = now;
-                actEnd = now + len / Pace;
-                done = false;
-                attackAt = -1;
-                if (m == Move.Call)
-                {
-                    Act("Thumb");
-                    Sfx.Play(Sfx.Roar, transform.position, 1, 1.1f);
-                }
-            }
             void Throw_()
             {
                 held = Junk.Take(bone[(gone[7] ? LArm : RArm) + 2], 3);
@@ -360,7 +366,7 @@ namespace Street
                     nextHurl = now + 20;
                     return;
                 }
-                Go(Move.Hurl, HurlWind + 0.8f);
+                Begin(Move.Hurl, HurlWind + 0.8f);
                 nextHurl = now + (phase >= 2 ? 7 : 11);
                 if (crawl)
                 {
@@ -370,8 +376,20 @@ namespace Street
                 else Act("Toss");
                 Sfx.Play(Sfx.Clang, transform.position, 1, 0.5f);
                 if (Hud.I) Hud.I.Shout("配達でーす！！", Core + Vector3.up * 1.6f, 2);
-                Manga.I?.Say(Manga.Who.Boss, "ДОСТАВКА! РАСПИШИТЕСЬ ЛИЦОМ!", 0.6f);
+                Manga.I?.Say(Manga.Who.Boss, Part.hurl, 0.6f);
             }
+        }
+
+        void Begin(Move m, float len)
+        {
+            act = m;
+            actAt = Time.time;
+            actEnd = actAt + len / Pace;
+            done = false;
+            attackAt = -1;
+            if (m != Move.Call) return;
+            Act("Thumb");
+            Sfx.Play(Sfx.Roar, transform.position, 1, 1.1f);
         }
 
         void Still()
@@ -420,7 +438,7 @@ namespace Street
             Sfx.Play(Sfx.Land, transform.position, 1, 0.5f);
             Sfx.Play(Sfx.Roar, transform.position, 1, 1.35f);
             if (Hud.I) Hud.I.Shout("ガクッ！！", Core + Vector3.up * 1.2f, 2.2f);
-            Manga.I?.Say(Manga.Who.Boss, "ПРОИЗВОДСТВЕННАЯ ТРАВМА! ГДЕ ЖУРНАЛ УЧЁТА?!", 1);
+            Manga.I?.Say(Manga.Who.Boss, Part.kneel, 1);
             Hud.I?.Toast("HE IS OPEN     hit him now");
         }
 
@@ -441,7 +459,7 @@ namespace Street
             nextDive = now + 6;
             nextHurl = now + 9;
             nextCall = Mathf.Max(nextCall, now + 7);
-            Manga.I?.Say(Manga.Who.Boss, second ? "ПРЕДЛАГАЮ НИЧЬЮ!" : "НОГА НЕ ВХОДИТ В ГАРАНТИЮ!!!", 1);
+            Manga.I?.Say(Manga.Who.Boss, second ? Part.legsOff : Part.legOff, 1);
             if (pose != Pose.Down && pose != Pose.Crawl)
                 Fall(Vector3.ProjectOnPlane(b.dir, Vector3.up).normalized * 1.6f + Vector3.up * 1.2f, 1.5f);
         }
@@ -449,11 +467,10 @@ namespace Street
         void Disarmed(int s)
         {
             bool last = Hands == 0;
-            Manga.I?.Say(Manga.Who.Boss, last ? "ХОРОШО. БУДУ ОБСЛУЖИВАТЬ ГОЛОВОЙ!" : s == 1
-                ? "ЭТО БЫЛА МОЯ РАБОЧАЯ РУКА! Я ЕЮ ПОДПИСЫВАЛ ОТКАЗЫ!" : "ЛЕВАЯ БЫЛА ДЛЯ КОФЕ!", 1);
+            Manga.I?.Say(Manga.Who.Boss, last ? Part.armsOff : s == 1 ? Part.rightOff : Part.leftOff, 1);
             Sfx.Play(Sfx.Roar, transform.position, 1, 1.25f);
             if (held) DropHeld();
-            if (act == Move.Slam || act == Move.Sweep || act == Move.Hurl || act == Move.Swat)
+            if (act == Move.Slam || act == Move.Sweep || act == Move.Hurl || act == Move.Swat || act == Move.Coins || act == Move.Pull)
             {
                 act = Move.Rest;
                 actAt = Time.time;
@@ -471,9 +488,7 @@ namespace Street
             Fx.I.Dust(at, 4.5f, 34, new Color(0.92f, 0.88f, 0.80f), 0.6f);
             Fx.I.Ring(at + Vector3.up * 0.12f, 0.5f, RingEnd, RingEnd / RingSpeed, new Color(1, 0.78f, 0.35f, 1), true);
             Fx.I.Flash(new Color(0.35f, 0.25f, 0.15f));
-            ringAt = Time.time;
-            ringFrom = at;
-            ringHit = false;
+            waves.Add(new Wave { from = at, at = Time.time });
             Loose.Push(at, 5, Vector3.up * 5, 1.5f);
             float d = Vector3.Distance(Player.I.transform.position, at);
             Player.I.rig.Shake(Mathf.Lerp(0.8f, 0.15f, d / 14));
@@ -481,15 +496,20 @@ namespace Street
 
         void Ripple(Player p, float now)
         {
-            float r = (now - ringAt) * RingSpeed;
-            if (r > RingEnd || ringHit) return;
-            Vector3 d = p.transform.position - ringFrom;
-            float y = d.y;
-            d.y = 0;
-            if (Mathf.Abs(d.magnitude - r) < 0.45f && r > 1.2f && y < 0.34f)
+            for (int i = waves.Count - 1; i >= 0; i--)
             {
-                ringHit = true;
-                if (!Cover.Between(ringFrom, p.transform.position, 70)) p.Hurt(16, ringFrom);
+                float r = (now - waves[i].at) * RingSpeed;
+                if (r > RingEnd)
+                {
+                    waves.RemoveAt(i);
+                    continue;
+                }
+                Vector3 from = waves[i].from, d = p.transform.position - from;
+                float y = d.y;
+                d.y = 0;
+                if (Mathf.Abs(d.magnitude - r) > 0.45f || r < 1.2f || y > 0.34f) continue;
+                waves.RemoveAt(i);
+                if (!Cover.Between(from, p.transform.position, 70)) p.Hurt(16, from);
             }
         }
 
@@ -556,6 +576,8 @@ namespace Street
         {
             if (mark) mark.enabled = false;
             Fountain(Limb.Head, 3.5f, 1.8f, false);
+            Lyrics.Off();
+            if (Robot) Eject();
             foreach (var (g, _) in Gear)
                 if (g && g.activeSelf) Toss(g, Random.insideUnitSphere * 3 + Vector3.up * 7);
             Vector3 at = Core;

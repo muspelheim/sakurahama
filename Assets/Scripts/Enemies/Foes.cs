@@ -12,8 +12,15 @@ namespace Street
         public float MaxHp { get; private set; }
         public bool Doomed { get; private set; }
         /// Things hanging on the body, and which body carries them.
-        public (GameObject go, int body)[] Gear => new[] { (helmet, 2), (band, 2), (kabuto, 2), (cuirass, 1), (padL, 3), (padR, 7),
-            (blade, 8), (belly, 0), (sign, 8) };
+        public (GameObject go, int body)[] Gear
+        {
+            get
+            {
+                var own = new[] { (helmet, 2), (band, 2), (kabuto, 2), (cuirass, 1), (padL, 3), (padR, 7), (blade, 8), (belly, 0),
+                    (sign, 8) };
+                return worn.Count == 0 ? own : System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(own, worn));
+            }
+        }
         readonly float[] plate = new float[11];
         float fuse, spitAt, nextSpit, clangAt;
         bool exploded;
@@ -23,7 +30,7 @@ namespace Street
 
         void Equip(ZombieKind k)
         {
-            bool sam = k == ZombieKind.Samurai, boss = k == ZombieKind.Boss;
+            bool sam = k == ZombieKind.Samurai, boss = k == ZombieKind.Boss && Lord == Lord.Manager;
             void On(GameObject g, bool on)
             {
                 if (g) g.SetActive(on);
@@ -41,8 +48,15 @@ namespace Street
             plate[2] = Breed.helmet;
             plate[1] = Breed.armour;
             plate[3] = plate[7] = Breed.pads;
-            if (boss && bossMoves) anim.runtimeAnimatorController = bossMoves;
-            carry = sam || boss ? 1 : 0;
+            if (Big)
+            {
+                plate[2] = Part.helmet;
+                plate[1] = Part.armour;
+                plate[3] = plate[7] = Part.pads;
+                foreach (int i in new[] { 4, 5, 6, 8, 9, 10 }) plate[i] = Part.shell;
+            }
+            if (Big && bossMoves) anim.runtimeAnimatorController = bossMoves;
+            carry = sam || Big && !Robot ? 1 : 0;
             if (carry > 0) anim.SetLayerWeight(1, 1);
             if (belly) glow = belly.GetComponentsInChildren<Renderer>(true);
             nextSpit = Time.time + Random.Range(1f, 3f);
@@ -53,7 +67,7 @@ namespace Street
         /// The weapon arm is held up except while it strikes.
         void Hold()
         {
-            if (!Alive || !anim.enabled || kind != ZombieKind.Samurai && !Big || gone[7]) return;
+            if (!Alive || !anim.enabled || kind != ZombieKind.Samurai && !Big || gone[7] || Robot) return;
             bool free = Big ? act != Move.Asleep && act != Move.Walk : Time.time < attackEnd || Time.time < stunned || !blade;
             float want = free ? 0 : 1;
             if (carry == want) return;
@@ -111,7 +125,8 @@ namespace Street
 
         void Break(int k, Blow b)
         {
-            var g = k == 2 ? kabuto : k == 1 ? cuirass : k == 3 ? padL : padR;
+            var g = casing.TryGetValue(k, out var w) ? w : k == 2 ? kabuto : k == 1 ? cuirass : k == 3 ? padL : padR;
+            if (Robot) Unwrap(k, b);
             if (g && g.activeSelf) Toss(g, b.dir * 2.5f + Vector3.up * 4.5f);
             Sfx.Play(Sfx.Clang, b.point, 1, 0.7f);
             Fx.I.Glitter(b.point, new Color(1, 0.8f, 0.35f), 24, 4);
@@ -151,6 +166,7 @@ namespace Street
             r.linearVelocity = v;
             r.angularVelocity = Random.onUnitSphere * 9;
             Destroy(g, 14);
+            worn.RemoveAll(w => w.go == g);
             if (g == helmet)
                 helmet = null;
             else if (g == band)

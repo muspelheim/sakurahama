@@ -11,6 +11,8 @@ namespace Street
             public string title, author;
             public float gain = 1;
             public bool seamless;
+            /// Tempo and the moment of the first beat, measured by the build.
+            public float bpm, first;
         }
 
         public static Music I { get; private set; }
@@ -36,6 +38,28 @@ namespace Street
         float changed = -99;
         public Track Now => now;
         public float Changed => changed;
+
+        // ---- the beat, for whoever fights to it
+        float beat;
+        /// Beats so far; only ever grows.
+        public int Beats { get; private set; }
+        /// 0..1 inside the beat.
+        public float Phase => Mathf.Clamp01(beat - Beats);
+        public float Bpm => now != null && now.bpm > 0 ? now.bpm : 120;
+        public bool OnBeat => Mathf.Abs(Mathf.Repeat(beat + 0.5f, 1) - 0.5f) * 60 / Bpm < 0.10f;
+
+        /// Runs by itself and is pulled towards what the source really plays.
+        void Tick()
+        {
+            bool test = Time.captureDeltaTime > 0;
+            beat += (test ? Time.deltaTime : Time.unscaledDeltaTime) * Bpm / 60;
+            if (!test && now != null && now.bpm > 0 && src[cur].isPlaying)
+            {
+                float off = Mathf.Repeat((src[cur].time - now.first) * Bpm / 60 - beat + 0.5f, 1) - 0.5f;
+                beat += Mathf.Abs(off) > 0.2f ? off : off * Mathf.Clamp01(Time.unscaledDeltaTime * 5);
+            }
+            Beats = Mathf.Max(Beats, Mathf.FloorToInt(beat));
+        }
 
         void Awake()
         {
@@ -81,6 +105,7 @@ namespace Street
                     Hud.I?.Toast(Off ? "MUSIC OFF" : "MUSIC ON");
                 }
             }
+            Tick();
             var g = Game.I;
             if (!g) return;
             var want = g.State == Game.Phase.Title || g.State == Game.Phase.Won

@@ -160,6 +160,12 @@ namespace Street
                 Twist(Chest, q);
                 Twist(Head, Turn(nod) * Quaternion.AngleAxis(-stoop * 0.7f, r) * Quaternion.AngleAxis(-roll * 0.5f, f));
             }
+            if (pose == Pose.Up && Star && act == Move.Walk) Groove();
+            if (pose == Pose.Up && Robot && act == Move.Coins && !gone[7]) Point(RArm, aimWay);
+            if (pose == Pose.Up && Robot && act == Move.Pull)
+                foreach (int a in new[] { LArm, RArm })
+                    if (!gone[a == LArm ? 3 : 7])
+                        Point(a, transform.forward * 2 + transform.right * (a == LArm ? -0.9f : 0.9f) + Vector3.up * 0.3f);
             if (dancing && !Big && pose == Pose.Up && !Striking) Stretch();
             Ease();
             if (rider) rider.Saddle(dt);

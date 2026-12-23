@@ -169,6 +169,7 @@ namespace Street
 
         // ---- in the air
         bool flying, pouncing;
+        public bool Airborne => flying;
         float flyAt, flyFor, flyHigh;
         Vector3 flyFrom, flyTo, flyVel;
 
@@ -187,6 +188,14 @@ namespace Street
             pouncing = pounce;
             struck = false;
             nav.enabled = false;
+        }
+
+        /// Down on a parachute.
+        public void Glide(Vector3 from, Vector3 to, float time)
+        {
+            transform.position = from;
+            Leave(to, 1.2f, time, false);
+            quick = true;
         }
 
         bool Fly(Player p, float now)

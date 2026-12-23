@@ -368,13 +368,15 @@ namespace Street.EditorTools
                 float rms = Mathf.Sqrt((float)(sum / Mathf.Max(1, d.Length))),
                     gain = rms > 0.001f ? Mathf.Clamp(0.13f / rms, 0.35f, 1.6f) : 1;
                 Debug.Log($"[Music] {file}: {c.length:F0} s, rms {rms:F3}, gain {gain:F2}, {Key(d, c.channels, c.frequency)}");
+                var (bpm, first) = Tempo(d, c.channels, c.frequency);
+                Debug.Log($"[Music] {file}: {bpm:F2} beats per minute, the first at {first:F3} s");
                 s.loadType = AudioClipLoadType.Streaming;
                 s.compressionFormat = AudioCompressionFormat.Vorbis;
                 s.quality = 0.7f;
                 i.defaultSampleSettings = s;
                 i.SaveAndReimport();
                 return new Music.Track { clip = AssetDatabase.LoadAssetAtPath<AudioClip>(p), title = title, author = author,
-                    gain = gain, seamless = seamless };
+                    gain = gain, seamless = seamless, bpm = bpm, first = first };
             }
             var yuki = T("yuki.mp3", "Adventures of Yuki", "playgb.com (CC BY 4.0)", false);
             var ninja = T("ninja.mp3", "Ninja Anthem", "ISAo, airyluvs.com (OGA-BY 3.0)", false);
@@ -383,6 +385,68 @@ namespace Street.EditorTools
             m.title = T("market.wav", "Busy Day At The Market", "David McKee (ViRiX), soundcloud.com/virix (CC BY 3.0)", true);
             m.waves = new[] { yuki, ninja, shmup, yuki, ninja };
             m.boss = det;
+        }
+
+        /// Tempo of a track and where its beats fall: jumps of loudness in the bass and in the hats, then the comb that catches most of them.
+        static (float bpm, float first) Tempo(float[] d, int ch, int rate)
+        {
+            int hop = rate / 200, n = d.Length / ch / hop;
+            float fps = rate / (float)hop;
+            var on = new float[n];
+            float low = 0, was = 0, l0 = 0, h0 = 0;
+            for (int i = 0; i < n; i++)
+            {
+                double el = 0, eh = 0;
+                for (int j = 0; j < hop; j++)
+                {
+                    float x = 0;
+                    for (int c = 0; c < ch; c++) x += d[(i * hop + j) * ch + c];
+                    low += (x - low) * 0.022f;   // about 160 Hz
+                    el += low * low;
+                    eh += (x - was) * (x - was);
+                    was = x;
+                }
+                float l = Mathf.Log((float)el / hop + 1e-5f), h = Mathf.Log((float)eh / hop + 1e-5f);
+                on[i] = 1.5f * Mathf.Max(0, l - l0) + Mathf.Max(0, h - h0);
+                l0 = Mathf.Lerp(l0, l, 0.35f);
+                h0 = Mathf.Lerp(h0, h, 0.35f);
+            }
+            float mean = on.Average();
+            for (int i = 0; i < n; i++) on[i] = Mathf.Min(on[i] - mean, mean * 8);
+            float At(float t)
+            {
+                int i = (int)t;
+                return i + 1 < n ? Mathf.Lerp(on[i], on[i + 1], t - i) : 0;
+            }
+            (float score, float phase) Comb(float period)
+            {
+                int bins = Mathf.CeilToInt(period);
+                float best = -1e9f, ph = 0;
+                for (int p = 0; p < bins; p++)
+                {
+                    float s = 0;
+                    int k = 0;
+                    for (float t = p; t < n - 1; t += period, k++) s += At(t);
+                    s /= Mathf.Max(1, k);
+                    if (s > best)
+                    {
+                        best = s;
+                        ph = p;
+                    }
+                }
+                return (best, ph);
+            }
+            float top = -1e9f, bpm = 120, first = 0;
+            for (float b = 84; b < 176; b += 0.05f)
+            {
+                var (s, p) = Comb(fps * 60f / b);
+                s *= Mathf.Exp(-0.5f * Mathf.Pow(Mathf.Log(b / 125, 2) / 0.7f, 2));   // people like it around here
+                if (s <= top) continue;
+                top = s;
+                bpm = b;
+                first = p / fps;
+            }
+            return (bpm, first);
         }
 
         /// Rough key and mood of a track: note energies against the major and minor profiles.

@@ -365,29 +365,33 @@ namespace Street
             guest = studio.Cast(z.anim.gameObject);
             bossAt = Clock.Field;
             bossRow = 0;
-            bossJp.text = "店長";
-            bossName.text = "УПРАВЛЯЮЩИЙ САДАМИЦУ";
+            Role.Enter(z.Lord);
+            bossJp.text = Role.Now.jp;
+            bossName.text = Role.Now.name;
+            bossJp.fontSize = Mathf.Min(230, 940 / Role.Now.jp.Length);
+            bossName.fontSize = Mathf.Min(54, 1500 / Role.Now.name.Length);
             foreach (var r in bossRows) r.text = "";
             Game.I.Slow(0.05f, 4.1f);
             Sfx.Play(Sfx.Taiko, Player.I.transform.position, 1, 0.7f);
             Impact(false);
-            later.Add((Clock.Field + 4.6f, Who.Boss, "ДОБРО! ПОЖАЛОВАТЬ! В НАШ! МАГАЗИН!"));
+            later.Add((Clock.Field + 4.6f, Who.Boss, Role.Now.hello));
         }
 
         public void BossLine(int phase)
         {
             Impact(false);
-            Say(Who.Boss, Lines.BossLines[phase], 1);
+            Say(Who.Boss, Role.Now.phase[phase], 1);
         }
 
         public void Closed()
         {
             Impact(false);
             later.Clear();
-            Say(Who.Boss, "Приходите... к нам... ещё...", 1);
+            Say(Who.Boss, Role.Now.bye, 1);
             later.Add((Clock.Field + 3.4f, Who.Mio, "А сдача?!"));
-            later.Add((Clock.Field + 6.5f, Who.Voice, Game.I.festival ? "Управляющий вернётся через пять серий. Он всегда возвращается."
-                : "Храм открыт. Титры ждут у ворот."));
+            later.Add((Clock.Field + 6.5f, Who.Voice, Game.I.festival
+                ? Role.Now.end ?? "Управляющий вернётся через пятнадцать серий. Он всегда возвращается."
+                : Role.Now.end ?? "Храм открыт. Титры ждут у ворот."));
         }
 
         public void Fallen(Zombie z, Blow b, int chain)
@@ -431,7 +435,7 @@ namespace Street
             {
                 Who.Mio => "МИО:  ",
                 Who.Zombie => "ЗОМБИ:  ",
-                Who.Boss => "УПРАВЛЯЮЩИЙ:  ",
+                Who.Boss => Role.Now.voice + ":  ",
                 Who.Machine => "АВТОМАТ:  ",
                 _ => ""
             }) + text;
@@ -558,7 +562,8 @@ namespace Street
                 int n = Mathf.Clamp((int)((t - 0.75f) / 0.40f), 0, bossRows.Length);
                 while (bossRow < n)
                 {
-                    bossRows[bossRow].text = Lines.BossTitles[bossRow];
+                    var rows = Role.Now.titles ?? Lines.BossTitles;
+                    bossRows[bossRow].text = bossRow < rows.Length ? rows[bossRow] : "";
                     bossRow++;
                     Sfx.Play(Sfx.Taiko, Player.I.transform.position, 0.7f, 1 + 0.06f * bossRow);
                 }

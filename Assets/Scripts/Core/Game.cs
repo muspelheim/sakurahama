@@ -433,6 +433,7 @@ namespace Street
             if (!kit.gameObject.activeSelf) kit.Place();
             if (BossWave && !AutoTest.Gallery)
             {
+                Zombie.Casting = festival ? (Lord)(Wave / 5 % Role.Count) : Lord.Manager;
                 Boss = Create(ZombieKind.Boss, new Vector3(0, 0, exit.position.z + 4.2f), Vector3.zero, Mathf.Min(2, prefabs.Length - 1));
                 toSpawn = Mathf.Min(toSpawn, 22);
                 size = toSpawn + 1;
@@ -579,6 +580,21 @@ namespace Street
                 }
             }
             return null;
+        }
+
+        /// For the gallery: this one is the boss.
+        public void Crown(Zombie z) => Boss = z;
+
+        /// The director's way out: down on a golden parachute, then away as fast as he can.
+        public void Eject(Vector3 at, Vector3 way)
+        {
+            var spot = Reachable(new Vector3(at.x, 0, at.z) + way * 5,
+                Player.I.transform.position) ?? Reachable(new Vector3(at.x, 0, at.z), Player.I.transform.position);
+            if (!(spot is Vector3 p)) return;
+            var z = Create(ZombieKind.Walker, p, p + way, Mathf.Min(2, prefabs.Length - 1));
+            z.Gild();
+            z.Glide(at, p, 4.5f);
+            Payoff.On(z);
         }
 
         public void Gift(Vector3 at) => DropPart(at);
@@ -733,7 +749,7 @@ namespace Street
             yield return new WaitForSeconds(0.9f);
             foreach (var z in alive.OrderBy(q => (q.Spot - from).sqrMagnitude).ToList())
             {
-                if (!z || !z.Alive) continue;
+                if (!z || !z.Alive || z.Golden) continue;
                 Vector3 d = (z.transform.position - from).normalized;
                 z.Take(new Blow { damage = 9999, point = z.Core, dir = d, along = Vector3.right, range = 6,
                     part = z.bodies[1].GetComponent<Collider>(), style = Style.Bullet, hole = 0.02f, force = 20, fate = true });

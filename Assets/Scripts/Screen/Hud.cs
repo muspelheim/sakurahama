@@ -19,6 +19,7 @@ namespace Street
         public Kiosk Kiosk { get; private set; }
         public Draft Draft { get; private set; }
         Belt belt;
+        Lyrics lyrics;
         public Manga Show { get; private set; }
         /// The button with the other map on the title screen.
         public bool MapClicked { get; private set; }
@@ -216,6 +217,7 @@ namespace Street
             Cards = new Garage(this, root);
             Draft = new Draft(this, root);
             belt = new Belt(this, root);
+            lyrics = new Lyrics(this, root);
         }
 
         static readonly Vector2 tc = new Vector2(0.5f, 1);
@@ -262,7 +264,7 @@ namespace Street
             {
                 bossBack.enabled = bossBar.enabled = bossLag.enabled = on;
             }
-            bossName.text = on ? "\u5e97\u9577    \u0423\u041f\u0420\u0410\u0412\u041b\u042f\u042e\u0429\u0418\u0419 \u0421\u0410\u0414\u0410\u041c\u0418\u0426\u0423" : "";
+            bossName.text = on ? Role.Of(b.Lord).jp + "    " + Role.Of(b.Lord).name : "";
             if (on)
             {
                 float h = Mathf.Clamp01(b.Hp / b.MaxHp);
@@ -622,6 +624,7 @@ namespace Street
             Cards.Show(title || bag, title);
             Kiosk.Show(shop);
             Draft.Show(g.State == Game.Phase.Cards);
+            lyrics.Show(field && g.Boss);
             belt.Show(field && g.State != Game.Phase.Won && g.State != Game.Phase.Lost);
             Show.Tick(field && g.State != Game.Phase.Won && g.State != Game.Phase.Lost);
         }

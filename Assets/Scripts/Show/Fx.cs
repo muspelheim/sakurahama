@@ -72,6 +72,11 @@ namespace Street
                     startSize = Random.Range(0.08f, 0.24f), startColor = new Color(0.93f, 0.92f, 0.88f) }, 1);
         }
 
+        /// One light thing going somewhere.
+        public void Streak(Vector3 p, Vector3 v, Color c) =>
+            puffs.Emit(new ParticleSystem.EmitParams { position = p, velocity = v, startSize = Random.Range(0.05f, 0.12f),
+            startLifetime = 0.5f, startColor = c }, 1);
+
         public void Sparks(Vector3 p, Vector3 n)
         {
             for (int i = 0; i < 16; i++)

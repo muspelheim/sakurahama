@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Street
 {
     /// "-gallery": photographs of poses, strikes, wounds and screens, to judge them without playing.
-    class Showroom
+    partial class Showroom
     {
         readonly AutoTest bot;
         readonly RenderTexture rt;

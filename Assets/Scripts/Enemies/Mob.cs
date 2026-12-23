@@ -20,15 +20,45 @@ namespace Street
 
         void Temper()
         {
-            role = Random.value < (kind == ZombieKind.Runner ? 0.2f : kind == ZombieKind.Bomber ? 0.7f : 0.4f) ? 0 : Random.value < 0.5f
-                ? -1 : 1;
-            quick = kind == ZombieKind.Runner || kind == ZombieKind.Samurai || kind == ZombieKind.Walker && Random.value < 0.25f;
-            thrower = kind == ZombieKind.Worker || kind == ZombieKind.Walker && Random.value < 0.2f;
-            climber = quick || kind == ZombieKind.Worker || Random.value < 0.55f;
+            role = Random.value < Breed.straight ? 0 : Random.value < 0.5f ? -1 : 1;
+            quick = Random.value < Breed.quick;
+            thrower = Random.value < Breed.thrower;
+            climber = quick || Random.value < Breed.climber;
             nextBurst = Time.time + Random.Range(2f, 7f);
             nextThrow = Time.time + Random.Range(2f, 6f);
             nextPounce = Time.time + Random.Range(1f, 3f);
             nextStep = Time.time + Random.Range(0.5f, 2f);
+        }
+
+        /// On strike: stands with a sign and does nothing. The law protects it from work, not from her.
+        public bool Striking { get; private set; }
+
+        void Picket()
+        {
+            Striking = true;
+            if (sign && !gone[7])
+            {
+                sign.SetActive(true);
+                carry = 1;
+                anim.SetLayerWeight(1, 1);
+            }
+        }
+
+        void Protest(Player p, float now)
+        {
+            if (now > nextPath && nav.isOnNavMesh)
+            {
+                nextPath = now + 0.5f;
+                nav.SetDestination(p.transform.position);
+            }
+            float d = Vector3.Distance(p.transform.position, transform.position);
+            nav.speed = 1.4f;
+            nav.isStopped = d < 5.5f || now < stunned;
+            Shoved();
+            anim.SetFloat("Speed", nav.velocity.magnitude, 0.12f, Time.deltaTime);
+            if (d > 5.5f || now < groan) return;
+            groan = now + Random.Range(5f, 9f);
+            Hud.I?.Shout(Random.value < 0.5f ? "賃上げ！" : "スト決行中", headBone.position + Vector3.up * 0.5f, 1);
         }
 
         /// Late for the train.

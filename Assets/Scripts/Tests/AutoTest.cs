@@ -102,7 +102,7 @@ namespace Street
                 var room = new Showroom(this, rt, log);
                 bool Has(string s) => Array.IndexOf(Environment.GetCommandLineArgs(), s) > 0;
                 StartCoroutine(Has("-bodies") ? room.Bodies() : Has("-checks") ? room.Checks() : Has("-street") ? room.Street()
-                    : Has("-new") ? room.Fresh() : room.Run());
+                    : Has("-toys") ? room.Toys() : Has("-new") ? room.Fresh() : room.Run());
                 return;
             }
             foreach (var z in g.Alive) z.GetComponentInChildren<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate;   // nothing is "visible" without a window
@@ -118,6 +118,7 @@ namespace Street
             }
             Controls.aDodge = Controls.aRage = Controls.aNext = Controls.aCrouch = false;
             Controls.aHold = Controls.aJump = Controls.aMelee = Controls.aFit = false;
+            Controls.aGrab = Controls.aPin = false;
             Controls.aSlot = -1;
             Controls.aFire = Controls.aTurn = Controls.aReload = Controls.aSprint = false;
             Controls.aLook = Controls.aMove = Vector2.zero;
@@ -247,6 +248,7 @@ namespace Street
                 knifeAt = now + 1.1f;
                 Controls.aMelee = true;
             }
+            Tricks(p, g, now, dist, facing);
             if (healed && p.Hp < 45)
             {
                 p.Heal(60);
@@ -268,7 +270,7 @@ namespace Street
             if (snap && Array.IndexOf(Environment.GetCommandLineArgs(), "-costs") > 0) log.WriteLine("  " + Costs());
             if (now > end || ((g.State == Game.Phase.Won || g.State == Game.Phase.Lost) && Time.unscaledTime > g.StateTime + 1))
             {
-                log.WriteLine($"END {g.State} t={now:F0} wave={g.Wave} kills={g.Kills} yen={g.Yen} dodges={dodges} perfect={perfects} rage strikes={furies} cans={cans} record={Game.BestWave}/{Game.BestKills} heals={heals} draw={DrawCost():F1}ms frames={frames} legs={Zombie.Legs} arms={Zombie.Arms} falls={Zombie.Falls} crawls={Zombie.Crawls} pounces={Zombie.Pounces} vaults={Zombie.Vaults} throws={Zombie.Throws} trips={Zombie.Trips} covers broken={Cover.Broken} of {Cover.All.Count} events={Trouble.Count} camera with turning: {jumps} jumps over 1.5 cm, worst {maxPos * 100:F1} cm, {maxAng:F1} deg; rig alone: {rigJumps}, worst {maxRig * 100:F1} cm");
+                log.WriteLine($"END {g.State} t={now:F0} wave={g.Wave} kills={g.Kills} yen={g.Yen} dodges={dodges} perfect={perfects} rage strikes={furies} cans={cans} record={Game.BestWave}/{Game.BestKills} heals={heals} draw={DrawCost():F1}ms frames={frames} legs={Zombie.Legs} arms={Zombie.Arms} falls={Zombie.Falls} crawls={Zombie.Crawls} pounces={Zombie.Pounces} vaults={Zombie.Vaults} throws={Zombie.Throws} trips={Zombie.Trips} covers broken={Cover.Broken} of {Cover.All.Count} events={Trouble.Count} slides={slides} throws of rice={pins} grabs={grabs} rides={rides} finishers={finishes} cards={Perks.Active.Count} camera with turning: {jumps} jumps over 1.5 cm, worst {maxPos * 100:F1} cm, {maxAng:F1} deg; rig alone: {rigJumps}, worst {maxRig * 100:F1} cm");
                 enabled = false;
                 if (rounds-- > 0)
                 {
@@ -285,6 +287,58 @@ namespace Street
                 }
                 Application.Quit();
             }
+        }
+
+        float slideAt = 12, pinAt = 8, pinUntil, grabAt = 5, rideAt = 15, rideUntil;
+        int slides, pins, grabs, rides, finishes;
+
+        /// Everything beyond shooting: rice, whatever lies about, the slide, the cart, finishers.
+        void Tricks(Player p, Game g, float now, float dist, bool facing)
+        {
+            int near = 0;
+            foreach (var z in g.Alive)
+                if (target && Vector3.Distance(z.Spot, target.Spot) < 3.5f) near++;
+            if (now < pinUntil)
+                Controls.aPin = true;
+            else if (p.Toss.Total > 0 && now > pinAt && facing && dist > 4.5f && dist < 14 && (near > 2 || target.Big))
+            {
+                pinAt = now + 5;
+                pinUntil = now + 0.45f;
+                pins++;
+                if (UnityEngine.Random.value < 0.5f) p.Toss.Next(1);
+            }
+            if (now > grabAt && (p.Toss.Held ? facing && dist < 11 : p.Toss.Handy))
+            {
+                grabAt = now + (p.Toss.Held ? 2.5f : 0.5f);
+                if (p.Toss.Held) grabs++;
+                Controls.aGrab = true;
+            }
+            if (Controls.aSprint && now > slideAt)
+            {
+                slideAt = now + 5;
+                slides++;
+                Controls.aCrouch = true;
+            }
+            var cart = Cart.Ridden;
+            if (cart)
+            {
+                Controls.aMove = Vector2.up;
+                Controls.aFit = Controls.aDodge = Controls.aCrouch = Controls.aJump = false;
+                if (now > rideUntil) Controls.aFit = true;
+            }
+            else if (now > rideAt && !g.Resting && Handle.Best && Handle.Best.GetComponent<Cart>())
+            {
+                rideAt = now + 20;
+                rideUntil = now + 3.5f;
+                Controls.aFit = true;
+                rides++;
+            }
+            if (p.Finish.Victim() && now > knifeAt)
+            {
+                knifeAt = now + 1.5f;
+                Controls.aMelee = true;
+            }
+            finishes = p.Finish.Count;
         }
 
         void LateUpdate()

@@ -37,6 +37,8 @@ namespace Street
         public Renderer flashMesh;
         public GameObject[] mods;   // what a fitted part looks like, one per PartKind
         public Transform holster, holsterL;   // where it hangs while another weapon is in her hands
+        public bool Evolved { get; private set; }
+        GameObject[] form;
         [System.NonSerialized] public readonly int[] level = new int[4];
         readonly float[] popAt = { -9, -9, -9, -9 };
         readonly List<Transform>[] pivots = new List<Transform>[4];
@@ -44,10 +46,10 @@ namespace Street
 
         public Spec S => Spec.Of(kind);
         public bool Blade => kind == WeaponKind.Swords;
-        public float Damage => DamageAt(level[0]) * Player.Might;
-        public float Cycle => CycleAt(level[1]) / Clock.Haste;
-        public int Capacity => CapacityAt(level[2]);
-        public float Reach => ReachAt(level[2]);
+        public float Damage => DamageAt(level[0]) * Player.Might * Perks.Now.damage;
+        public float Cycle => CycleAt(level[1]) / Clock.Haste / Perks.Now.rate;
+        public int Capacity => Mathf.Max(1, Mathf.RoundToInt(CapacityAt(level[2]) * Perks.Now.mag));
+        public float Reach => ReachAt(level[2]) * (Evolved ? 1.25f : 1);
         float DamageAt(float l) => S.damage * (1 + 0.30f * l);
         float CycleAt(float l) => S.cycle / (1 + 0.22f * l);
         int CapacityAt(float l) => Mathf.RoundToInt(S.mag * (1 + 0.34f * l));
@@ -220,6 +222,15 @@ namespace Street
             }
             bladeR.SetParent(transform, true);
             bladeL.SetParent(transform, true);
+            Fish(1);
+        }
+
+        /// Two whole tunas do not fit on a girl's hip: on the belt they shrink.
+        void Fish(float size)
+        {
+            if (form == null) return;
+            foreach (var f in form)
+                if (f) f.transform.localScale = Vector3.one * size;
         }
 
         /// Hangs on her until it is needed again.
@@ -234,6 +245,7 @@ namespace Street
             bladeL.gameObject.SetActive(true);
             Hang(bladeR, holster);
             Hang(bladeL, holsterL);
+            Fish(0.6f);
         }
 
         /// Only the pistol and one heavy weapon are with her; the others stay at home, scabbards included.
@@ -254,6 +266,33 @@ namespace Street
                 bladeL.gameObject.SetActive(!on);
             }
             else gameObject.SetActive(!on);
+        }
+
+        /// The last step: another shell over the same machine.
+        public void Evolve()
+        {
+            Evolved = true;
+            var model = Form.Of(kind).model;
+            if (!Blade)
+            {
+                form = new[] { Stock.Make(model, transform.position, transform.rotation, transform) };
+                Paint(form[0]);
+                return;
+            }
+            form = new GameObject[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var b = i == 0 ? bladeR : bladeL;
+                form[i] = Stock.Make(model, b.position, b.rotation, b);
+                Paint(form[i]);
+                foreach (var r in b.Find("Steel").GetComponentsInChildren<Renderer>()) r.enabled = false;
+            }
+        }
+
+        void Paint(GameObject g)
+        {
+            if (!g) return;
+            foreach (var t in g.GetComponentsInChildren<Transform>()) t.gameObject.layer = gameObject.layer;
         }
 
         /// The parts move over from the weapon she traded in.
@@ -306,12 +345,13 @@ namespace Street
                 if (phase < 1) return;
                 Ammo++;
                 loadStart = now;
-                loadEnd = now + ReloadAt(level[3]) / Clock.Haste;
+                loadEnd = now + ReloadAt(level[3]) / Clock.Haste / Perks.Now.reload;
                 Sfx.Play(Sfx.Insert, transform.position, 0.6f, Random.Range(0.95f, 1.08f));
                 if (Ammo >= Capacity)
                 {
                     Reloading = false;
                     Sfx.Play(Sfx.Pump, transform.position, 0.5f, 1.08f);
+                    Perks.Loaded(this);
                 }
                 return;
             }
@@ -335,7 +375,19 @@ namespace Street
                 Ammo = Capacity;
                 mag.localPosition = magRest;
                 Sfx.Play(Sfx.Pump, transform.position, 0.45f, 1.25f);
+                Perks.Loaded(this);
             }
+        }
+
+        /// Full again, whoever paid for it.
+        public void Fill()
+        {
+            Reloading = false;
+            LeftHandAway = 0;
+            Ammo = Capacity;
+            if (!mag) return;
+            mag.gameObject.SetActive(true);
+            mag.localPosition = magRest;
         }
 
         void StartReload()
@@ -344,7 +396,7 @@ namespace Street
             Reloading = true;
             cue = 0;
             loadStart = Time.time;
-            loadEnd = Time.time + ReloadAt(level[3]) / Clock.Haste + (kind == WeaponKind.Shotgun ? 0.05f : 0);
+            loadEnd = Time.time + ReloadAt(level[3]) / Clock.Haste / Perks.Now.reload + (kind == WeaponKind.Shotgun ? 0.05f : 0);
         }
 
         class Tally
@@ -390,6 +442,7 @@ namespace Street
                 if (t.n >= 5 && t.range < 7) t.z.Blast(t.point, t.dir);   // most of the shot in one body
             heat = Mathf.Min(1, heat + (S.auto ? 0.13f : 0.2f));
             if (any) Landed(kill);
+            Perks.Fired(this);
         }
 
         static bool any, kill;
@@ -442,6 +495,7 @@ namespace Street
                 if (!z)
                 {
                     Fx.I.Impact(h.point, h.normal);
+                    Perks.Wall(this, h.point, h.normal, Damage);
                     var c0 = Cover.Of(h.collider);
                     if (c0) c0.Hit(Damage * (c0.gas ? 1 : 0.12f), h.point, dir);
                     break;
@@ -469,6 +523,7 @@ namespace Street
                 if (c.collider.gameObject.layer == Layers.Debris)
                 {
                     Fx.I.Impact(c.point, c.normal);
+                    Trap.Of(c.collider)?.Hit(Damage, dir);
                     if (c.rigidbody && !c.rigidbody.isKinematic)
                         c.rigidbody.AddForceAtPosition((dir + Vector3.up * 0.35f) * (S.force * 0.22f), c.point, ForceMode.Impulse);
                 }

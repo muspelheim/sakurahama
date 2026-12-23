@@ -70,8 +70,8 @@ namespace Street
             lean = Random.Range(2f, 16f);
             tilt = Random.Range(-20f, 20f);
             sway = Random.Range(2f, 7f);
-            legHp = MaxHp * (Big ? 0.13f : kind == ZombieKind.Worker ? 0.36f : 0.40f);
-            armHp = MaxHp * (Big ? 0.13f : 0.44f);
+            legHp = MaxHp * Breed.leg;
+            armHp = MaxHp * Breed.arm;
             poise = 0;
             side = Random.value < 0.5f ? -1 : 1;
         }
@@ -500,14 +500,14 @@ namespace Street
             float above = to.y;
             to.y = 0;
             float dist = to.magnitude;
-            bool busy = now < stunned || now < attackEnd || p.Dead || !Game.Playing;
+            bool busy = now < stunned || now < attackEnd || p.Dead || !Game.Playing || Stuck || Blinded || Dancing;
             if (Special(p, to, dist, now)) busy = true;
             Bleed();
             if (!Alive) return;
             if (now > nextPath && nav.isOnNavMesh)
             {
                 nextPath = now + Mathf.Lerp(0.12f, 0.6f, dist / 30);
-                nav.SetDestination(Golden ? Escape(p) : p.transform.position);
+                nav.SetDestination(Golden ? Escape(p) : Decoy.Now ? Decoy.Now.transform.position : p.transform.position);
             }
             float top = (Hands == 2 ? 1.35f : Hands == 1 ? 0.95f : 0.45f) * (kind == ZombieKind.Runner ? 1.6f : 1) * Rush;
             if (dist > 12) top *= 1.5f;
@@ -609,16 +609,7 @@ namespace Street
             }
             if (Big) return false;
             poise += b.damage * (shot ? 1.15f : edge ? 0.9f : 0.55f) * (i == 2 ? 0.6f : 1);
-            float hold = kind switch
-            {
-                ZombieKind.Runner => 52,
-                ZombieKind.Worker => 125,
-                ZombieKind.Samurai => 95,
-                ZombieKind.Bomber => 105,
-                ZombieKind.Spitter => 60,
-                _ => 66
-            };
-            if (b.finisher || poise > hold)
+            if (b.finisher || poise > Breed.hold)
             {
                 poise = 0;
                 Knock(b, shot ? 4.4f : edge ? 3.2f : 2.2f);

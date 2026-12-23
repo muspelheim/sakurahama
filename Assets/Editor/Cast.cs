@@ -263,6 +263,13 @@ namespace Street.EditorTools
                 q.hasFixedDuration = true;
                 q.duration = d;
             }
+            c.AddParameter("Slide", AnimatorControllerParameterType.Bool);
+            var slide = sm.AddState("Slide");
+            slide.motion = Clip("Slide_Loop");
+            Go(move, slide, AnimatorConditionMode.If, "Slide", 0.10f);
+            Go(st, slide, AnimatorConditionMode.If, "Slide", 0.10f);
+            Go(slide, fly, AnimatorConditionMode.If, "Air", 0.09f);
+            Go(slide, move, AnimatorConditionMode.IfNot, "Slide", 0.22f);
             Go(st, fly, AnimatorConditionMode.If, "Air", 0.09f);
             Go(st, move, AnimatorConditionMode.IfNot, "Crouch", 0.16f);
             Go(move, st, AnimatorConditionMode.If, "Crouch", 0.16f);
@@ -558,7 +565,8 @@ namespace Street.EditorTools
                         ("Throw", "OverhandThrow", 0.85f, true),
                         ("Block", "Sword_Block", 1.5f, true),
                         ("Rise", "LayToIdle", 1.25f, true),
-                        ("Kneel", "Crouch_Idle_Loop", 1, true)
+                        ("Kneel", "Crouch_Idle_Loop", 1, true),
+                        ("Dance", "Dance_Loop", 1, false)
                     });
                 if (!boss)
                 {

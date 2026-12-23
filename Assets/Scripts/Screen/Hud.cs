@@ -17,6 +17,8 @@ namespace Street
         internal Sprite Diamond { get; private set; }
         public Garage Cards { get; private set; }
         public Kiosk Kiosk { get; private set; }
+        public Draft Draft { get; private set; }
+        Belt belt;
         public Manga Show { get; private set; }
         /// The button with the other map on the title screen.
         public bool MapClicked { get; private set; }
@@ -212,6 +214,8 @@ namespace Street
             small.transform.SetAsLastSibling();
             mapBack.transform.SetAsLastSibling();
             Cards = new Garage(this, root);
+            Draft = new Draft(this, root);
+            belt = new Belt(this, root);
         }
 
         static readonly Vector2 tc = new Vector2(0.5f, 1);
@@ -231,13 +235,13 @@ namespace Street
             rageBack.enabled = rageBar.enabled = field;
             rageBar.rectTransform.sizeDelta = new Vector2(300 * f.Value, f.Full ? 6 + 5 * beat : 6);
             rageBar.color = f.Full ? Color.Lerp(new Color(1, 0.25f, 0.35f), new Color(1, 0.95f, 0.5f), beat) : new Color(1, 0.45f, 0.62f);
-            bool ready = field && f.Full && !f.On;
+            bool ready = field && f.Full && !Stunt.Now;
             rageText.text = ready ? "X   \u5965\u7fa9" : "";
             rageText.color = Color.Lerp(new Color(1, 0.55f, 0.65f), new Color(1, 0.97f, 0.6f), beat);
             rageText.rectTransform.localScale = Vector3.one * (1 + 0.10f * beat + 0.8f * Mathf.Clamp01(1 - (Clock.Now - f.FullAt) * 4));
-            if (!f.On) p.Glow.Burn = f.Full && !title ? 0.30f + 0.12f * beat : 0;
+            if (!Stunt.Now) p.Glow.Burn = f.Full && !title ? 0.30f + 0.12f * beat : 0;
             bool rest = g.Resting && field;
-            next.text = rest ? $"NEXT WAVE IN {Mathf.CeilToInt(g.Break)}      G   start now" : "";
+            next.text = rest ? $"NEXT WAVE IN {Mathf.CeilToInt(g.Break)}      N   start now" : "";
             var near = field ? g.Near : null;
             var v = near ? near : g.Closest;
             if (v)
@@ -273,7 +277,7 @@ namespace Street
                 Follow(exitMark, true, g.Boss.Core + Vector3.up * 2, p.rig.cam);
             }
             else exitText.text = "EXIT";
-            tintSlow.color = new Color(0.25f, 0.55f, 1, field && !f.On ? 0.13f * g.Slowness : 0);
+            tintSlow.color = new Color(0.25f, 0.55f, 1, field && !Stunt.Now ? 0.13f * g.Slowness : 0);
             bool mapOn = title || g.State == Game.Phase.Won || g.State == Game.Phase.Lost;
             if (mapBack.gameObject.activeSelf != mapOn) mapBack.gameObject.SetActive(mapOn);
             MapClicked = false;
@@ -431,7 +435,7 @@ namespace Street
             var rig = p.rig;
             var gun = p.gun;
             bool title = g.State == Game.Phase.Title, bag = g.State == Game.Phase.Bag, shop = g.State == Game.Phase.Shop,
-                field = !title && !bag && !shop;
+                field = !title && !bag && !shop && g.State != Game.Phase.Cards;
             wave.text = g.Wave > 0 ? g.festival ? $"NIGHT {g.Wave}" : $"WAVE {g.Wave} / {g.waveSizes.Length}" : "";
             left.text = title ? "" : g.ExitOpen ? "GO TO THE SHRINE" : g.Left == 0 ? "NEXT WAVE SOON" : g.Boss && !g.Boss.Awake_
                 && g.Left < 4 ? "THE MANAGER WAITS AT THE SHRINE" : $"{g.Left} LEFT";
@@ -498,8 +502,8 @@ namespace Street
             else threat.text = "";
 
             float ta = Mathf.Clamp01(Mathf.Min((real - toastAt) * 8, (toastAt + 3.4f - real) * 2.5f));
-            toast.color = new Color(1, 0.95f, 0.75f, field && !p.Fury.On ? ta : 0);
-            if (ta <= 0 && g.Loose > 0 && Game.Playing && !p.Fury.On)
+            toast.color = new Color(1, 0.95f, 0.75f, field && !Stunt.Now ? ta : 0);
+            if (ta <= 0 && g.Loose > 0 && Game.Playing && !Stunt.Now)
             {
                 toast.text = $"{g.Loose} LOOSE PART{(g.Loose > 1 ? "S" : "")}     TAB  weapons";
                 toast.color = new Color(1, 0.95f, 0.75f, 0.55f + 0.25f * Mathf.Sin(real * 3));
@@ -606,6 +610,8 @@ namespace Street
             big.color = bc;
             Cards.Show(title || bag, title);
             Kiosk.Show(shop);
+            Draft.Show(g.State == Game.Phase.Cards);
+            belt.Show(field && g.State != Game.Phase.Won && g.State != Game.Phase.Lost);
             Show.Tick(field && g.State != Game.Phase.Won && g.State != Game.Phase.Lost);
         }
 

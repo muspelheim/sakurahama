@@ -10,7 +10,7 @@ namespace Street
     /// Holds the bag of found parts, the purse, and answers "where is the closest threat".
     public class Game : MonoBehaviour
     {
-        public enum Phase { Title, Play, Paused, Bag, Shop, Won, Lost }
+        public enum Phase { Title, Play, Paused, Bag, Shop, Cards, Won, Lost }
         public static Game I { get; private set; }
         public static bool Playing => I && I.State == Phase.Play;
 
@@ -61,14 +61,15 @@ namespace Street
             PartEdge = { "WHETSTONE", "LIGHT GUARD", "LONG BLADE", "HILT WRAP" };
         public static string NameOf(PartKind k, Weapon w) => (w.Blade ? PartEdge : PartNames)[(int)k];
 
-        public static int BestWave => PlayerPrefs.GetInt("festival.wave", 0);
-        public static int BestKills => PlayerPrefs.GetInt("festival.kills", 0);
+        public static int BestWave => Save.I.bestWave;
+        public static int BestKills => Save.I.bestKills;
         public bool Record { get; private set; }
 
         void Awake()
         {
             I = this;
             Time.timeScale = 1;
+            Perks.Clear();
             int P = Layers.Player, E = Layers.Enemy, R = Layers.Ragdoll, D = Layers.Debris, F = Layers.Fallen;
             foreach (var (a, b) in new[] { (P, E), (P, R), (P, D), (E, E), (E, R), (E, D), (E, 0), (R, R), (R, D), (D, D), (F, P), (F, E),
                 (F, R), (F, F) })
@@ -107,8 +108,13 @@ namespace Street
         {
             Go(Phase.Play);
             Lock(true);
+            Save.I.shifts++;
+            Yen = Save.I.StartYen;
+            Player.I.Toss.Found(0, 2 + Save.I.Rank);
+            if (Save.I.Rank >= 3) Found((PartKind)Lucky());
             NextWave();
             hintAt = Time.time + 6;
+            if (Save.I.Rank >= 5) cardsAt = Time.time + 1.5f;
         }
 
         float hintAt = -1;
@@ -129,15 +135,21 @@ namespace Street
         public void Show(Phase p)
         {
             State = p;
-            Time.timeScale = p == Phase.Bag || p == Phase.Shop ? 0 : 1;
+            Time.timeScale = p == Phase.Bag || p == Phase.Shop || p == Phase.Cards ? 0 : 1;
         }
 
-        public void Pay(int yen) => Yen += yen;
+        public void Pay(int yen)
+        {
+            Yen += yen;
+            if (yen > 0) Save.I.yen += yen;
+        }
+
         public void Forget() => met.Clear();
 
         /// The other map.
         public void Travel()
         {
+            Save.Write();
             int n = SceneManager.sceneCountInBuildSettings;
             if (n > 1) SceneManager.LoadScene((SceneManager.GetActiveScene().buildIndex + 1) % n);
         }
@@ -177,6 +189,9 @@ namespace Street
                 case Phase.Shop:
                     if (Hud.I.Kiosk.Browse()) Resume();
                     return;
+                case Phase.Cards:
+                    if (Hud.I.Draft.Browse()) Resume();
+                    return;
                 case Phase.Paused:
                     if (Controls.Pause || Controls.Confirm) Resume();
                     return;
@@ -195,17 +210,29 @@ namespace Street
                 Halt(Phase.Paused);
                 return;
             }
-            if (Controls.Bag && !Player.I.Fury.On)
+            if (Controls.Bag && !Stunt.Now)
             {
                 Halt(Phase.Bag);
                 Hud.I.Cards.Open(Player.I.HeldSlot, Loose > 0 ? (int)Newest : 0);
                 return;
             }
             Flow();
-            var stand = Near;
-            if (Controls.Fit)
+            Perks.Tick();
+            if (cardsAt > 0 && Time.time > cardsAt && !Stunt.Now && !Player.I.Dead)
             {
-                if (!stand)
+                cardsAt = 0;
+                Offer();
+                if (State != Phase.Play) return;
+            }
+            var stand = Near;
+            if (Controls.Fit && !Stunt.Now)
+            {
+                var grip = Handle.Best;
+                if (Cart.Ridden)
+                    Cart.Ridden.Off();
+                else if (grip)
+                    grip.use();
+                else if (!stand)
                     QuickFit();
                 else if (Resting)
                 {
@@ -239,14 +266,17 @@ namespace Street
             {
                 if (breakUntil == 0)
                 {
-                    breakUntil = Time.time + (Last ? 6 : 30);
+                    breakUntil = Time.time + (Last ? 6 : Rest);
+                    Save.I.waves++;
+                    Save.Write();
                     if (!Last)
                     {
                         for (int i = 0; i < 2; i++) DropPart(null);
+                        cardsAt = Time.time + 2.2f;
                         Manga.I?.Interlude(Wave, vendors.Length > 0);
                     }
                 }
-                else if (Time.time > breakUntil || Resting && Controls.Next && breakUntil - Time.time < 29)
+                else if (Time.time > breakUntil || Resting && Controls.Next && cardsAt == 0 && breakUntil - Time.time < Rest - 1)
                 {
                     if (!Last)
                         NextWave();
@@ -263,9 +293,26 @@ namespace Street
                 Calm();
                 Go(Phase.Won);
                 Lock(false);
+                Save.I.wins++;
+                Save.Write();
                 Sfx.Play(Sfx.Chime, exit.position, 0.9f, 1);
             }
         }
+
+        float cardsAt;
+        static float Rest => 30 * Perks.Now.rest;
+
+        /// Three cards on the table. True = there is something to choose from.
+        public bool Offer()
+        {
+            var hand = Cards.Deal(Wave % 2 == 1 || Random.value < 0.5f);
+            if (hand.Count == 0 || Hud.I == null || AutoTest.Gallery) return false;
+            Halt(Phase.Cards);
+            Hud.I.Draft.Open(hand);
+            return true;
+        }
+
+        void OnApplicationQuit() => Save.Write();
 
         void Halt(Phase p)
         {
@@ -294,8 +341,8 @@ namespace Street
         /// One place decides how fast the world runs: the rage strike, a perfect dodge, or the bite of a blade.
         void Flow()
         {
-            var f = Player.I.Fury;
-            if (f.On)
+            var f = Stunt.Now;
+            if (f)
             {
                 pace = Time.timeScale = f.World;
                 Clock.Haste = 1;
@@ -369,6 +416,12 @@ namespace Street
                 overtime = 1;
             }
             Manga.I?.Episode(Wave, festival);
+            Perks.Wave(Wave);
+            if (!AutoTest.Gallery)
+            {
+                Trap.Restock(Mathf.Min(3 + Wave, 7));
+                Cart.Restock(2);
+            }
             if (!kit.gameObject.activeSelf) kit.Place();
             if (BossWave && !AutoTest.Gallery)
             {
@@ -397,22 +450,17 @@ namespace Street
         {
             int w = festival ? Wave + (Wave < 3 ? 1 : 2) : Wave;
             if (!festival && spawned == 2 && w < Debut.Length && Debut[w] != ZombieKind.Walker) return Debut[w];
-            var odds = new (ZombieKind k, float o, int max)[]
-            {
-                (ZombieKind.Walker, 10, 99),
-                (ZombieKind.Runner, w >= 2 ? 2 + 0.6f * w : 0, 5),
-                (ZombieKind.Spitter, w >= 2 ? 1.5f + 0.3f * w : 0, 3),
-                (ZombieKind.Worker, w >= 3 ? 2 + 0.2f * w : 0, 4),
-                (ZombieKind.Bomber, w >= 3 ? 1.6f + 0.35f * w : 0, 3),
-                (ZombieKind.Samurai, w >= 4 ? 1.4f + 0.4f * w : 0, 3)
-            };
+            var odds = new float[Breed.Count];
             for (int i = 0; i < odds.Length; i++)
-                if (alive.Count(z => z.kind == odds[i].k) >= odds[i].max) odds[i].o = 0;
-            float r = Random.value * odds.Sum(q => q.o);
-            foreach (var q in odds)
             {
-                r -= q.o;
-                if (r <= 0 && q.o > 0) return q.k;
+                var b = Breed.Of((ZombieKind)i);
+                odds[i] = alive.Count(z => (int)z.kind == i) >= b.most ? 0 : b.Odds(w);
+            }
+            float r = Random.value * odds.Sum();
+            for (int i = 0; i < odds.Length; i++)
+            {
+                r -= odds[i];
+                if (r <= 0 && odds[i] > 0) return (ZombieKind)i;
             }
             return ZombieKind.Walker;
         }
@@ -605,34 +653,28 @@ namespace Street
             Bag[(int)k]--;
             fresh.RemoveAt(fresh.LastIndexOf(k));
             Sfx.Play(Sfx.Fit, Player.I.transform.position, 0.8f, 1);
+            if (Evolve.Ripe(w)) Player.I.Evolve.Ask(w);
             Hud.I?.Toast($"{w.S.name}   {w.StatName(k)}  {was} > {w.Stat(k, l + 1)}");
             return true;
         }
 
-        public static int Price(ZombieKind k) => k switch
-        {
-            ZombieKind.Runner => 130,
-            ZombieKind.Worker => 180,
-            ZombieKind.Bomber => 200,
-            ZombieKind.Spitter => 160,
-            ZombieKind.Samurai => 300,
-            ZombieKind.Boss => 5000,
-            _ => 100
-        };
-
         public void Killed(Zombie z, Blow b)
         {
-            if (++dry > 3 && Random.value < 0.22f)
+            if (++dry > 3 && Random.value < 0.22f * Perks.Now.drops)
             {
                 dry = 0;
                 DropPart(z.Core);
             }
+            else if (Random.value < 0.09f * Perks.Now.drops) Snack.Drop(z.Core);
+            Perks.Killed(z, b);
             Hud.I?.Kill();
             int chain = Hud.I ? Hud.I.Chain : 1;
-            Yen += (Price(z.kind) + 10 * Mathf.Min(chain - 1, 20)) * Trouble.Deal;
+            Yen += Mathf.RoundToInt((z.Breed.price + 10 * Mathf.Min(chain - 1, 20)) * Trouble.Deal * Perks.Now.yen);
             Player.I.Fury.Add(0.055f + 0.004f * Mathf.Min(chain, 8) + (b.style == Style.Blade || b.style == Style.Knife ? 0.012f : 0));
             Manga.I?.Fallen(z, b, chain);
             Kills++;
+            Save.I.kills++;
+            if (z.Big) Save.I.bosses++;
             alive.Remove(z);
             corpses.Enqueue(z);
             if (corpses.Count > 18)
@@ -673,12 +715,13 @@ namespace Street
             Calm();
             Go(Phase.Lost);
             Lock(false);
+            Save.Write();
             if (!festival || Controls.Auto) return;
             if (Wave < BestWave || Wave == BestWave && Kills <= BestKills) return;
             Record = true;
-            PlayerPrefs.SetInt("festival.wave", Wave);
-            PlayerPrefs.SetInt("festival.kills", Kills);
-            PlayerPrefs.Save();
+            Save.I.bestWave = Wave;
+            Save.I.bestKills = Kills;
+            Save.Write();
         }
 
         /// Closest living zombie outside the camera's view; null when nothing is sneaking up.

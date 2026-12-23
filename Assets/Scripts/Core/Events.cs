@@ -75,7 +75,7 @@ namespace Street
             float now = Time.time;
             if (Now == Kind.None)
             {
-                if (plan.Count == 0 || g.Resting || g.Left == 0 || g.Progress < plan[0].at || Player.I.Fury.On
+                if (plan.Count == 0 || g.Resting || g.Left == 0 || g.Progress < plan[0].at || Stunt.Now
                     || Hud.I && Hud.I.Show != null && Hud.I.Show.Busy)
                     return;
                 var k = plan[0].k;

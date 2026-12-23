@@ -4,40 +4,38 @@ using UnityEngine;
 namespace Street
 {
     /// The rage meter and what it pays for: the world stops, she says something long, dashes through everybody, sheathes the knife, and only then do they notice.
-    public class Fury : MonoBehaviour
+    public class Fury : Stunt
     {
         public static Fury I { get; private set; }
         public float Value { get; private set; }
         public bool Full => Value >= 1;
-        public bool On { get; private set; }
         public float FullAt { get; private set; } = -9;
-        /// How fast the world runs meanwhile.
-        public float World { get; private set; } = 1;
         /// Counts strikes, so that every one has another name.
         public int Used { get; private set; }
 
         public const float Talk = 1.75f, Rush = 0.20f, Hush = 1.55f, Fall = 1.15f;
         const float Click = Talk + Rush + Hush, Reach = 8.5f;
-        Player p;
-        float at, yaw, nextCut;
+        float yaw, nextCut;
         Vector3 from, to, dir;
         int stage, cut;
         readonly List<Zombie> doomed = new List<Zombie>();
         Transform beam;
         Material beamMat;
         bool said;
-        float T => Clock.Field - at;
-        public float Yaw => stage == 3 && T > Click + Fall * 0.45f ? yaw + 180 : yaw;
+        public override float Yaw => stage == 3 && T > Click + Fall * 0.45f ? yaw + 180 : yaw;
 
-        void Awake() => I = this;
-        void Start() => p = GetComponent<Player>();
+        protected override void Awake()
+        {
+            base.Awake();
+            I = this;
+        }
 
         /// Kills, close escapes and grandmother's advice fill it.
         public void Add(float v)
         {
             if (On || !p || p.Dead) return;
             bool was = Full;
-            Value = Mathf.Clamp01(Value + v);
+            Value = Mathf.Clamp01(Value + v * Perks.Now.rage);
             if (was || !Full) return;
             FullAt = Clock.Now;
             Sfx.Play(Sfx.Ting, transform.position, 0.9f, 0.75f);
@@ -47,17 +45,13 @@ namespace Street
 
         public bool Begin()
         {
-            if (!Full || On || p.Dead || !p.Grounded) return false;
-            On = true;
-            at = Clock.Field;
+            if (!Full || !p.Grounded || !Enter(0.03f)) return false;
             stage = 0;
             cut = 0;
             said = false;
             Value = 0;
             yaw = p.rig.yaw;
-            World = 0.03f;
             doomed.Clear();
-            p.melee.Cancel();
             p.gun.Hide(true);
             Manga.I?.Technique(Used++);
             Sfx.Play(Sfx.Slow, transform.position, 0.8f, 1);
@@ -68,19 +62,17 @@ namespace Street
         /// Death, restart or the end of the show.
         void End()
         {
-            On = false;
-            World = 1;
             Show(0, default, default);
             p.melee.Sheathe();
             p.gun.Hide(false);
-            p.Redraw();
+            Leave();
             foreach (var z in doomed)
                 if (z) z.Doom(false, 0);
             doomed.Clear();
         }
 
         /// Called by the player instead of walking.
-        public void Step()
+        public override void Step()
         {
             float t = T;
             var cc = p.Body;
@@ -191,7 +183,7 @@ namespace Street
         }
 
         /// Knife arm, blade of light and torso. World positions come from the posed skeleton, so this runs after the animator.
-        public void Pose()
+        public override void Pose()
         {
             float t = T;
             Quaternion body = Quaternion.Euler(0, p.ModelYaw, 0);

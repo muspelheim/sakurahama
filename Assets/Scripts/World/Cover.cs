@@ -219,7 +219,7 @@ namespace Street
             }
             float d = Vector3.Distance(p.transform.position + Vector3.up * 0.6f, at);
             p.rig.Shake(Mathf.Clamp01(1.1f - d / 16) * 0.8f);
-            if (d < r && !Physics.Linecast(at + Vector3.up * 0.15f, p.Chest, Layers.World, QueryTriggerInteraction.Ignore))
+            if (her > 0 && d < r && !Physics.Linecast(at + Vector3.up * 0.15f, p.Chest, Layers.World, QueryTriggerInteraction.Ignore))
             {
                 if (p.Dodging) Manga.I?.Cool();
                 p.Hurt(Mathf.Lerp(her, her * 0.3f, d / r), at);
@@ -233,9 +233,9 @@ namespace Street
                 Vector3 dir = (o.normalized + Vector3.up * 0.4f).normalized;
                 float u = Mathf.Clamp01(m / r);
                 bool close = m < r * 0.55f;
-                z.Take(new Blow { damage = Mathf.Lerp(near, far, u) * (z.Big ? 1.4f : 1), point = z.Core - o.normalized * 0.1f,
-                    dir = dir, along = Vector3.right, range = m, part = z.bodies[1].GetComponent<Collider>(), style = Style.Shot,
-                    hole = 0.03f, force = 90 });
+                z.Take(new Blow { damage = Mathf.Lerp(near, far, u) * (z.Big ? 1.4f : 1) * Perks.Now.blast,
+                    point = z.Core - o.normalized * 0.1f, dir = dir, along = Vector3.right, range = m,
+                    part = z.bodies[1].GetComponent<Collider>(), style = Style.Shot, hole = 0.03f, force = 90 });
                 if (!z.Alive || z.Big) continue;
                 if (close) z.Rip(at);
                 z.Fall(Vector3.ProjectOnPlane(dir, Vector3.up).normalized * Mathf.Lerp(8, 3, u)

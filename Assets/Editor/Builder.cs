@@ -134,6 +134,8 @@ namespace Street.EditorTools
 
         static void Scene(GameObject hero, Zombie[] zombies)
         {
+            Handmade.Collect(ScenePath);
+            Handmade.Collect(NightPath);
             var sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Directory.CreateDirectory("Assets/Scenes");
             Directory.CreateDirectory("Assets/Prefabs");
@@ -152,6 +154,7 @@ namespace Street.EditorTools
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.45f, 0.55f, 0.7f);
             RenderSettings.fog = false;
+            Handmade.Apply("Street");
             var ns = world.gameObject.AddComponent<NavMeshSurface>();
             ns.collectObjects = CollectObjects.Children;
             ns.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
@@ -228,6 +231,7 @@ namespace Street.EditorTools
             gore.gutMat = Mats.Toon("Guts", null, Kit.C(0xE0697A), 0, 0.05f, 0.9f);
             gore.chunkMeshes = Props.Chunks(gore.chunkMat);
             gore.stump = Prefab(Props.Stump(gore.chunkMat), "Stump");
+            game.AddComponent<Stock>().goods = Models.All().Select(g => Prefab(g, g.name)).ToArray();
             var fx = game.AddComponent<Fx>();
             fx.tracerMat = Mats.Get("Tracer", "Street/Decal", null, new Color(1.8f, 1.5f, 0.9f, 1), m => m.SetFloat("_Lit", 0));
             fx.puffMat = Mats.Get("Puff", "Street/Decal", null, new Color(1, 1, 1, 0.7f), m => m.SetTexture("_BaseMap", Dot()));
@@ -267,6 +271,7 @@ namespace Street.EditorTools
                 m.SetFloat("_Fog", 0);
                 m.SetTexture("_BaseMap", Dot());
             });
+            Handmade.Apply("Festival");
             ns.RemoveData();
             ns.navMeshData = null;
             ns.BuildNavMesh();

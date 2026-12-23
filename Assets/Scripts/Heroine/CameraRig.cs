@@ -69,6 +69,15 @@ namespace Street
         }
 
         bool cut;
+        (Vector3 at, Vector3 look, float fov)? film;
+
+        /// A scene takes the lens: from where, at what, how wide. null = back over her shoulder.
+        public void Film((Vector3 at, Vector3 look, float fov)? shot)
+        {
+            if (film.HasValue && !shot.HasValue) Cut();
+            film = shot;
+        }
+
         /// Starts and stops with no jolt.
         static float Ease(float t) => t * t * t * (t * (t * 6 - 15) + 10);
 
@@ -147,6 +156,18 @@ namespace Street
             Offset = new Vector3(sideNow, 0, -dist) + jitter;
             transform.SetPositionAndRotation(pivot + rot * Offset, rot);
             cam.fieldOfView = Mathf.Lerp(fov, aimFov, a);
+            if (film.HasValue)
+            {
+                var (eye, look, wide_) = film.Value;
+                Vector3 back = eye - look;
+                if (Physics.SphereCast(look, 0.12f, back.normalized, out var block, back.magnitude, Layers.World,
+                    QueryTriggerInteraction.Ignore))
+                    eye = look + back.normalized * Mathf.Max(0.5f, block.distance);
+                transform.SetPositionAndRotation(eye + jitter, Quaternion.LookRotation(look - eye));
+                cam.fieldOfView = wide_;
+                Shader.SetGlobalVector(Hero, new Vector4(look.x, look.y, look.z, 1));
+                return;
+            }
             Shader.SetGlobalVector(Hero, new Vector4(pivot.x, pivot.y - 0.25f, pivot.z, 1));
 
             var from = transform.position + transform.forward * (dist + 0.3f);

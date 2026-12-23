@@ -27,6 +27,9 @@ namespace Street
         public static readonly string[] Feigned = { "А я и не умер! Обеденный перерыв!",
             "Сюрприз! Как квартальный отчёт!", "Притворялся. Двадцать лет стажа." };
 
+        public static readonly string[] Wasabi = { "Я не плачу! Это васаби!",
+            "Кто выключил улицу?!", "Двадцать лет ем суши, и вот как оно мстит!" };
+
         /// The names of the rage strike.
         public static readonly (string jp, string ru)[] Techniques =
         {
@@ -85,13 +88,11 @@ namespace Street
         /// "In the next episode", read very fast.
         public static readonly string[] Next = { "В следующей серии: Мио наконец поест! (Нет.)", "В следующей серии: у зомби появится трагическое прошлое! Секунд на пять.", "В следующей серии: самурай на почасовой оплате! И немного картечи!", "В следующей серии: управляющий! Не переключайте канал, он обидится!", };
 
-        public static (string jp, string name, string about) Card(ZombieKind k) => k switch
+        public static (string jp, string name, string about) Card(ZombieKind k)
         {
-            ZombieKind.Spitter => ("二次会の田中", "ТАНАКА С ТРЕТЬЕЙ ВЕЧЕРИНКИ", "Держит дистанцию. Ужин не держит. Прячься за укрытие."),
-            ZombieKind.Bomber => ("食べ放題の佐藤", "САТО «ВСЁ ВКЛЮЧЕНО»", "Съел шведский стол. Со столом. Взрывается."),
-            ZombieKind.Samurai => ("時給九百円の侍", "САМУРАЙ НА ПОЛСТАВКИ", "Отбивает пули. По ногам не отбивает."),
-            _ => ("", "", "")
-        };
+            var b = Breed.Of(k);
+            return (b.jp, b.title, b.about);
+        }
 
         public static readonly string[] BossTitles = { "Тот, Кто Никогда Не Даёт Сдачу",
             "Сёгун Девяти Торговых Улиц", "«Сотрудник месяца» с 1603 года без перерыва",

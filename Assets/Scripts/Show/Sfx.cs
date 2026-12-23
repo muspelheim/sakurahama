@@ -10,7 +10,7 @@ namespace Street
         static System.Random rng = new System.Random(5);
         public static AudioClip Shot, Pump, Insert, Splat, Groan, Step, Bell, Chime, Hurt, Kill, Sea, Rumble, Pistol, Rifle, MagOut,
             Swing, Slice, Gush, Unsheathe, Clang, Jump, Land, Pick, Fit, Dash, Slow, Click, Boom, Crackle, Spit, Roar, Coin, Can, Taiko,
-            Ting;
+            Ting, Meow, Saw, Whistle, Horn;
         static AudioSource[] pool;
         static int next;
 
@@ -184,6 +184,21 @@ namespace Street
                 + Low(N(), 0.12f) * Exp(t, 32) * 1.6f, -1, 1));
             Ting = Make("Ting", 1.3f, t => (Sin(2637, t) + 0.7f * Sin(3951, t) + 0.5f * Sin(5274, t) + 0.3f * Sin(7040, t)) * Exp(t,
                 3.4f) * (0.75f + 0.25f * Sin(9, t)) * 0.17f);
+            Meow = Make("Meow", 0.55f, t =>
+            {
+                float u = t / 0.55f, f = 620 + 420 * Mathf.Sin(Mathf.PI * Mathf.Min(1, u * 1.25f)) - 160 * u,
+                    ph = Mathf.Repeat(t * f, 1) * 2 - 1;
+                return (Sin(f, t) * 0.35f + Low(ph, 0.25f) * 0.35f) * Mathf.Sin(Mathf.PI * u);
+            });
+            Saw = Make("Saw", 0.16f, t =>
+            {
+                float ph = Mathf.Repeat(t * 142, 1) * 2 - 1, q = Mathf.Repeat(t * 71, 1) * 2 - 1;
+                return (Low(ph, 0.4f) * 0.5f + q * 0.25f + N() * 0.25f) * Mathf.Sin(Mathf.PI * t / 0.16f) * 0.8f;
+            });
+            Whistle = Make("Whistle", 0.7f, t => (Sin(2350 + 120 * Mathf.Sign(Sin(24, t)), t) * 0.3f
+                + N() * 0.05f) * Mathf.Clamp01(t * 30) * Mathf.Clamp01((0.7f - t) * 9));
+            Horn = Make("Horn", 1.5f, t => (Sin(311, t) + Sin(370, t) + 0.5f * Sin(622, t)
+                + 0.4f * Sin(740, t)) * 0.18f * Mathf.Clamp01(t * 16) * Mathf.Clamp01((1.5f - t) * 4));
             pool = null;
         }
 

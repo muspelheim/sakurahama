@@ -118,7 +118,7 @@ namespace Street
             }
             heat = Mathf.MoveTowards(heat, Player.I.Dead ? 0 : Burn, Clock.Delta * 3);
             flameTint = BurnTint;
-            flameTint.a = heat * (Player.I.Fury.On ? 0.75f : Mathf.Lerp(0.5f, 0.13f, Player.I.rig.Zoom));
+            flameTint.a = heat * (Stunt.Now ? 0.75f : Mathf.Lerp(0.5f, 0.13f, Player.I.rig.Zoom));
             block.SetColor(Tint, flameTint);
             foreach (var f in flames)
                 if (f)

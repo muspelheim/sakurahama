@@ -8,7 +8,8 @@ namespace Street
     {
         public static bool Auto;
         public static Vector2 aMove, aLook;
-        public static bool aAim, aFire, aHold, aReload, aSprint, aTurn, aJump, aMelee, aFit, aDodge, aRage, aNext, aCrouch;
+        public static bool aAim, aFire, aHold, aReload, aSprint, aTurn, aJump, aMelee, aFit, aDodge, aRage, aNext, aCrouch, aPin,
+            aGrab, aKick;
         public static int aSlot = -1;
         public static float Sensitivity = 0.09f;
 
@@ -68,7 +69,14 @@ namespace Street
             || (G != null && G.dpad.down.wasPressedThisFrame);
         public static bool Rage => Auto ? aRage : (K != null && K.xKey.wasPressedThisFrame) || (G != null && G.dpad.up.wasPressedThisFrame);
         /// Ends the break between waves early.
-        public static bool Next => Auto ? aNext : (K != null && K.gKey.wasPressedThisFrame)
+        public static bool Next => Auto ? aNext : (K != null && K.nKey.wasPressedThisFrame)
+            || (G != null && G.dpad.right.wasPressedThisFrame && !Player.I.Toss.Handy);
+        /// A rice grenade: held to aim, thrown when let go.
+        public static bool Pin => Auto ? aPin : (K != null && K.gKey.isPressed) || (G != null && G.dpad.left.isPressed);
+        public static bool PinDown => !Auto && ((K != null && K.gKey.wasPressedThisFrame)
+            || (G != null && G.dpad.left.wasPressedThisFrame));
+        /// Picks up whatever lies there, throws whatever she holds.
+        public static bool Grab => Auto ? aGrab : (K != null && K.tKey.wasPressedThisFrame)
             || (G != null && G.dpad.right.wasPressedThisFrame);
         /// The other map, on the title screen.
         public static bool Map => !Auto && ((K != null && K.nKey.wasPressedThisFrame) || (G != null && G.selectButton.wasPressedThisFrame));

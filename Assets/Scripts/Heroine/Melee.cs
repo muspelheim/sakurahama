@@ -176,6 +176,7 @@ namespace Street
                     c.Hit(damage * (c.gas ? 1 : 0.1f), q, f);
             }
             Gibs(o, f, reach);
+            if (style == Style.Blade) Perks.Fired(p.gun);
             if (!any) return;
             p.gun.Landed(kill);
             p.rig.Shake(kill ? 0.32f : 0.18f);
@@ -188,7 +189,10 @@ namespace Street
         {
             foreach (var c in Physics.OverlapSphere(o + f * reach * 0.6f + Vector3.down * 0.4f, reach * 0.5f,
                 1 << Layers.Ragdoll | 1 << Layers.Debris))
+            {
+                Trap.Of(c)?.Hit(60, f);
                 if (c.attachedRigidbody) c.attachedRigidbody.AddForce(f * 3 + Vector3.up * 2, ForceMode.Impulse);
+            }
         }
 
         /// Both swords: resting, guarding, running with the blades behind her, or in the swing.
@@ -203,7 +207,7 @@ namespace Street
                 var blade = r ? g.bladeR : g.bladeL;
                 float side = r ? 1 : -1;
                 var arm = r ? p.right : p.left;
-                bool hidden = !r && Knife;
+                bool hidden = !r && (Knife || p.Toss.Busy || Cart.Ridden);
                 if (blade.gameObject.activeSelf == hidden) blade.gameObject.SetActive(!hidden);
                 if (hidden) continue;
                 Quaternion ahead = Quaternion.Euler(0, p.rig.yaw, 0), body = Quaternion.Euler(0, p.ModelYaw, 0);

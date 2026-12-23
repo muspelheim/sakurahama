@@ -261,8 +261,15 @@ namespace Street
         public void Technique(int n)
         {
             var q = Lines.Techniques[n % Lines.Techniques.Length];
-            techName = q.jp;
-            techRu.text = q.ru;
+            Title(q.jp, q.ru);
+        }
+
+        /// Her eyes across the screen and a name that takes longer to read than the strike takes.
+        public void Title(string jp, string ru)
+        {
+            techName = jp;
+            techRu.text = ru;
+            techJp.text = "";
             techAt = Clock.Field;
             rang = false;
             popAt = -99;
@@ -385,7 +392,7 @@ namespace Street
 
         public void Fallen(Zombie z, Blow b, int chain)
         {
-            if (Player.I.Fury.On || Busy || z.Big) return;
+            if (Stunt.Now || Busy || z.Big) return;
             if (chain == 7 || chain == 14 || chain == 25)
             {
                 Say(Who.Mio, Lines.Any(Lines.Chains, ref lastChain), 1);
@@ -435,7 +442,7 @@ namespace Street
         /// The first Tanaka, the first Sato, the first samurai: each gets a picture and a line about him.
         void Introduce()
         {
-            if (Clock.Now < scan || Busy || Clock.Field < popAt + popFor + 0.4f || Player.I.Fury.On) return;
+            if (Clock.Now < scan || Busy || Clock.Field < popAt + popFor + 0.4f || Stunt.Now) return;
             scan = Clock.Now + 0.3f;
             var cam = Player.I.rig.cam;
             foreach (var z in Game.I.Alive)

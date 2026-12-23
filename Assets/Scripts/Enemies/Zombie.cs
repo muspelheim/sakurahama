@@ -17,6 +17,7 @@ namespace Street
         public bool finisher;
         public bool fate;   // the rage strike: no armour, no argument
         public bool spent;   // bled out: nobody's merit
+        public bool echo;   // set off by a perk: sets off nothing itself
     }
 
     /// Chases on the NavMesh, claws at close range, comes apart where it is hit.
@@ -45,6 +46,8 @@ namespace Street
             new[] { 9, 10 } };
         const float ClawStart = 1.15f, ClawReach = 1.35f;
 
+        /// Its row in the table.
+        public Breed Breed { get; private set; }
         NavMeshAgent nav;
         float speed, nextPath, attackAt = -1, reach = ClawReach, hurts = 12, attackEnd, stunned, groan, deadAt, torn;
         bool struck, frozen, spilled;
@@ -56,40 +59,19 @@ namespace Street
         {
             kind = k;
             nav = GetComponent<NavMeshAgent>();
-            speed = k switch
-            {
-                ZombieKind.Runner => Random.Range(4.3f, 5.1f),
-                ZombieKind.Worker => Random.Range(1.2f, 1.5f),
-                ZombieKind.Bomber => 1.5f,
-                ZombieKind.Spitter => 1.7f,
-                ZombieKind.Samurai => 2.2f,
-                ZombieKind.Boss => 1.9f,
-                _ => Random.Range(1.1f, 1.9f)
-            } + Mathf.Min(wave, 12) * 0.06f;
-            Hp = k switch
-            {
-                ZombieKind.Runner => 60,
-                ZombieKind.Worker => 175,
-                ZombieKind.Bomber => 120,
-                ZombieKind.Spitter => 85,
-                ZombieKind.Samurai => 130,
-                ZombieKind.Boss => 3900 + wave * 150,
-                _ => 90
-            } + wave * 8;
-            MaxHp = Hp;
+            var b0 = Breed = Breed.Of(k);
+            var tune = Perks.Now;
+            speed = (Random.Range(b0.slow, b0.fast) + Mathf.Min(wave, 12) * 0.06f) * tune.foeSpeed;
+            Hp = MaxHp = (b0.hp + wave * b0.more) * tune.foeHp;
             nav.speed = speed;
             nav.acceleration = 14;
             nav.angularSpeed = 260;
             nav.stoppingDistance = 0.75f;
             nav.avoidancePriority = Random.Range(20, 80);
-            float s = k == ZombieKind.Worker ? 1.1f : k == ZombieKind.Boss ? BossScale : k == ZombieKind.Samurai ? 1.08f
-                : Random.Range(0.96f, 1.05f);
+            float s = Random.Range(b0.small, b0.tall) * (Big ? 1 : tune.foeSize);
             anim.transform.localScale = Vector3.one * s;
             Equip(k);
-            var c = k == ZombieKind.Worker ? new Color(0.95f, 0.82f, 0.2f) : k == ZombieKind.Bomber
-                || k == ZombieKind.Spitter ? new Color(0.92f, 0.94f, 0.98f) : k == ZombieKind.Samurai ? new Color(0.16f, 0.16f, 0.24f)
-                : k == ZombieKind.Boss ? new Color(0.12f, 0.36f, 0.24f) : k == ZombieKind.Runner ? new Color(0.62f, 0.2f, 0.22f)
-                : Color.HSVToRGB(Random.value, Random.Range(0.05f, 0.3f), Random.Range(0.45f, 0.85f));
+            var c = b0.Coloured;
             Flesh = new Flesh(skins);
             for (int i = 0; i < tinted.Length; i++) Flesh.Tint(tinted[i], tintedSlot[i], c);
             Flesh.Flush();
@@ -102,6 +84,8 @@ namespace Street
             groan = Time.time + Random.Range(1f, 7f);
             Skeleton();
             Temper();
+            if (tune.foeHead != 1 && !Big) headBone.localScale = Vector3.one * tune.foeHead;
+            if (tune.strike > 0 && !Big && Random.value < tune.strike) Picket();
         }
 
         void LateUpdate()
@@ -164,12 +148,13 @@ namespace Street
                 return;
             }
             if (Fly(p, now)) return;
+            if (Mood(p, now)) return;
             Vector3 to = p.transform.position - transform.position;
             float above = to.y;
             to.y = 0;
             float dist = to.magnitude;
             Queue(dist, now);
-            bool busy = now < stunned || now < attackEnd || p.Dead || !Game.Playing;
+            bool busy = now < stunned || now < attackEnd || p.Dead || !Game.Playing || Stuck;
 
             if (now > nextPath && nav.isOnNavMesh)
             {
@@ -221,7 +206,7 @@ namespace Street
                 attackAt = now + (bites ? 0.4f : 0.5f);
                 struck = false;
                 reach = bites ? 1.2f : ClawReach;
-                hurts = bites ? 8 : kind == ZombieKind.Worker ? 20 : 12;
+                hurts = bites ? 8 : Breed.claws;
                 Act("Attack");
                 Sfx.Play(Sfx.Groan, transform.position, 0.8f, 1.25f);
             }
@@ -293,6 +278,7 @@ namespace Street
             bool head = i == 2, edge = b.style == Style.Blade || b.style == Style.Knife;
             if (Alive && !b.fate && Deflect(b, i)) return;
             if (Alive && Open) b.damage *= 1.5f;
+            if (Alive) Perks.Struck(this, ref b, i);
             if (Alive && !b.fate && Guarded(ref b, i))
             {
                 Jolt(b.point, b.dir, 0.6f, head);
@@ -319,7 +305,7 @@ namespace Street
                         b.dir * 2.5f + Vector3.up * 2.5f, true);
                 return;
             }
-            Hp -= b.damage * (head ? Big ? 1.5f : 2.3f : i >= 3 ? Big ? 0.9f : 0.8f : 1);
+            Hp -= b.damage * (head ? (Big ? 1.5f : 2.3f) * Perks.Now.head : i >= 3 ? Big ? 0.9f : 0.8f : 1);
             if (Hp <= 0)
             {
                 Die(b, i);

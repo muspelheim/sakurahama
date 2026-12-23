@@ -31,6 +31,9 @@ namespace Street
         public Transform Hips { get; private set; }
         public Aura Glow { get; private set; }
         public Fury Fury { get; private set; }
+        public Toss Toss { get; private set; }
+        public Evolve Evolve { get; private set; }
+        public Finisher Finish { get; private set; }
         /// Her own seconds: they run faster than the world's in slow motion.
         public float Age { get; private set; }
 
@@ -52,7 +55,7 @@ namespace Street
         /// Something has her by the ankle. A dodge tears her loose.
         public void Snare(float seconds)
         {
-            if (Dodging || Dead || Fury.On) return;
+            if (Dodging || Dead || Stunt.Now || Cart.Ridden) return;
             snareUntil = Age + seconds;
             sprint = false;
             if (Hud.I) Hud.I.Toast("GRABBED     CTRL  tear loose");
@@ -63,6 +66,7 @@ namespace Street
         Vector3 vel, shove, lunge;
         float vy, modelYaw, yawVel, ready = 1, lower, step, air, jumpAsk = -9, jumpedAt = -9, draw = 1, stepOffset, blood, shownBlood = -1;
         bool sprint, reverse;
+        int leaps;
 
         Transform spine, chest, upper, head;
         internal Limbs right, left;
@@ -92,8 +96,12 @@ namespace Street
             Hips = anim.GetBoneTransform(HumanBodyBones.Hips);
             Might = 1;
             Clock.Haste = 1;
+            Stunt.Clear();
             Fury = gameObject.AddComponent<Fury>();
+            Evolve = gameObject.AddComponent<Evolve>();
+            Finish = gameObject.AddComponent<Finisher>();
             Glow = gameObject.AddComponent<Aura>();
+            Toss = gameObject.AddComponent<Toss>();
             right = Bind(true);
             left = Bind(false);
             modelYaw = transform.eulerAngles.y;
@@ -132,6 +140,9 @@ namespace Street
             else if (wish == old) wish = w;
             old.Carry(false);
             ChangedAt = Time.unscaledTime;
+            if (trade) Quirks.Moved();
+            Perks.Refresh();
+            if (Evolve.Ripe(w)) Evolve.Ask(w);
         }
 
         /// Puts the weapon in her hands away first, then draws the other one.
@@ -159,6 +170,7 @@ namespace Street
             gun = w;
             w.Draw();
             draw = 0;
+            if (Evolve) Perks.Refresh();
             wish = null;
             if (sound) Sfx.Play(w.Blade ? Sfx.Unsheathe : Sfx.Pump, transform.position, 0.4f, w.Blade ? 1 : 1.15f);
         }
@@ -284,19 +296,23 @@ namespace Street
         {
             float dt = Time.deltaTime * Clock.Haste, now = Time.time;
             Age += dt;
-            anim.speed = Fury.On ? Mathf.Min(40, 1 / Mathf.Max(0.01f, Time.timeScale)) : Clock.Haste;
-            if (Fury.On && !Dead)
+            anim.speed = Stunt.Now ? Mathf.Min(40, 1 / Mathf.Max(0.01f, Time.timeScale)) : Clock.Haste;
+            var scene = Stunt.Now;
+            if (scene && !Dead)
             {
-                if (Game.Playing) Fury.Step();
-                if (!Fury.On) return;
+                if (Game.Playing) scene.Step();
+                if (!scene.On) return;
                 Aiming = sprint = false;
                 vel = shove = lunge = Vector3.zero;
                 vy = -2;
                 step = 0;
-                modelYaw = Mathf.MoveTowardsAngle(modelYaw, Fury.Yaw, Clock.Delta * 900);
+                slideAt = -9;
+                modelYaw = Mathf.MoveTowardsAngle(modelYaw, scene.Yaw, Clock.Delta * 900);
                 model.rotation = Quaternion.Euler(0, modelYaw, 0);
-                anim.SetFloat("Speed", 0);
+                anim.SetFloat("Speed", scene.Walk);
                 anim.SetBool("Air", false);
+                anim.SetBool("Slide", false);
+                anim.SetBool("Crouch", false);
                 return;
             }
             bool live = Game.Playing && !Dead;
@@ -308,7 +324,7 @@ namespace Street
                 if (Controls.Turn) rig.QuickTurn(Game.I.ThreatTurn(rig.yaw));
                 int slot = Controls.Slot;
                 bool other = Controls.Last;
-                if (Controls.Cycle != 0 && now > cycled + 0.16f)
+                if (Controls.Cycle != 0 && now > cycled + 0.16f && !Toss.Aiming)
                 {
                     cycled = now;
                     other = true;
@@ -320,19 +336,36 @@ namespace Street
                 if (slot >= 0) Equip(slot);
                 if (Fitting && (Controls.Fire || Controls.Melee) && !fitted) StopFit();
                 Aiming = Controls.Aim;
-                if (Controls.Crouch) low = !low;
+                if (Controls.Crouch)
+                {
+                    if (sprint && Grounded && vel.sqrMagnitude > 16 && !Cart.Ridden)
+                        Slide();
+                    else if (!Sliding) low = !low;
+                }
                 if (Controls.Jump)
                 {
                     jumpAsk = now;
                     low = false;
+                    if (Cart.Ridden) Cart.Ridden.Off();
+                    slideAt = -9;
                 }
                 if (Controls.Sprint && mv.y > 0.3f) low = false;
-                if (Controls.Dodge && Age > dashAt + 0.55f && air < 0.25f) Dash(mv);
-                if (Controls.Melee) melee.Tanto();
-                bool free = draw > 0.7f && !wish && !melee.Busy && !Fitting;
+                if (Controls.Dodge && Age > dashAt + 0.55f * Perks.Now.dodge && air < 0.25f)
+                {
+                    if (Cart.Ridden) Cart.Ridden.Off();
+                    Dash(mv);
+                }
+                if (Controls.Melee && !Cart.Ridden)
+                {
+                    var victim = Finish.Victim();
+                    if (victim && Finish.Begin(victim)) return;
+                    melee.Tanto();
+                }
+                Toss.Step(draw > 0.7f && !wish && !melee.Knife && !Fitting);
+                bool free = draw > 0.7f && !wish && !melee.Busy && !Fitting && !Toss.Held;
                 if (gun.Blade)
                 {
-                    if (Controls.FireHeld && draw > 0.7f && !wish && !Fitting) melee.Swords();
+                    if (Controls.FireHeld && draw > 0.7f && !wish && !Fitting && !Toss.Busy) melee.Swords();
                 }
                 else if (!Fitting) gun.Tick(free && Controls.Fire, free && Controls.FireHeld, free && Controls.Reload);
             }
@@ -345,11 +378,13 @@ namespace Street
             else draw = Mathf.MoveTowards(draw, 1, dt * 4.2f);
             FitStep();
 
-            bool dash = Age - dashAt < DashTime;
-            sprint = live && !dash && Controls.Sprint && mv.y > 0.3f && !Aiming && !gun.Reloading && !Fitting && !melee.Busy
-                && now > gun.LastShot + 0.35f;
-            bool down = live && low && !dash && Grounded && !Aiming && !melee.Busy && !Fitting && now > gun.LastShot + 0.45f;
-            duck = Mathf.MoveTowards(duck, down ? 1 : 0, dt * 6.5f);
+            bool dash = Age - dashAt < DashTime, slide = Sliding && !dash;
+            var cart = live ? Cart.Ridden : null;
+            sprint = live && !dash && !slide && !cart && Controls.Sprint && mv.y > 0.3f && !Aiming && !gun.Reloading && !Fitting
+                && !melee.Busy && now > gun.LastShot + 0.35f;
+            bool down = slide || live && low && !cart && !dash && Grounded && !Aiming && !melee.Busy && !Fitting
+                && now > gun.LastShot + 0.45f;
+            duck = Mathf.MoveTowards(duck, down ? 1 : 0, dt * (slide ? 12 : 6.5f));
             rig.Duck = duck;
             if (duck != shownDuck)
             {
@@ -360,6 +395,7 @@ namespace Street
             }
             if (Snared) sprint = false;
             float top = duck > 0.3f ? 1.9f : Aiming ? 2.1f : sprint ? gun.Blade ? 6.6f : 6.0f : 3.9f;
+            top *= Perks.Now.walk;
             Vector3 goal = Quaternion.Euler(0, rig.yaw, 0) * new Vector3(mv.x, 0, mv.y) * top;
             if (Snared) goal *= 0.28f;
             vel = Vector3.MoveTowards(vel, goal, (Grounded ? goal.sqrMagnitude > 0.01f ? 24 : 34 : 9) * dt);
@@ -372,7 +408,7 @@ namespace Street
                 if (d.y > (z.Low ? 0.35f : 1.1f)) continue;
                 d.y = 0;
                 float m = d.magnitude, own = (z.Low ? 0.50f : 0.66f) + z.Girth;
-                if (m > own || m < 0.001f || dash) continue;
+                if (m > own || m < 0.001f || dash || slide || cart) continue;
                 d /= m;
                 push += d * ((own - m) * 10);
                 float into = -Vector3.Dot(vel, d);
@@ -391,12 +427,23 @@ namespace Street
             }
             if (live && !Snared && now - jumpAsk < 0.13f && air < 0.1f && now > jumpedAt + 0.3f)
             {
-                vy = JumpSpeed;
+                vy = JumpSpeed * Perks.Now.jump;
                 jumpedAt = now;
                 jumpAsk = -9;
                 Grounded = false;
                 air = 0.2f;
+                leaps = 0;
                 Sfx.Play(Sfx.Jump, transform.position, 0.35f, Random.Range(0.95f, 1.1f));
+            }
+            else if (live && !Snared && now - jumpAsk < 0.13f && air > 0.15f && leaps < Perks.Now.leaps && now > jumpedAt + 0.2f)
+            {
+                leaps++;
+                vy = JumpSpeed * Perks.Now.jump;
+                jumpedAt = now;
+                jumpAsk = -9;
+                Sfx.Play(Sfx.Jump, transform.position, 0.5f, 1.4f);
+                Fx.I.Ring(transform.position, 0.2f, 1.1f, 0.3f, new Color(0.8f, 0.7f, 1));
+                Fx.I.Petals(transform.position, 14, 3);
             }
             cc.stepOffset = Grounded ? stepOffset : 0.02f;
             if (dash)
@@ -406,7 +453,13 @@ namespace Street
                 if (Age + dt - dashAt >= DashTime) vel = dashDir * top;
                 lunge = Vector3.zero;
             }
-            vy -= Gravity * dt;
+            else if (slide) Skid();
+            if (cart)
+            {
+                vel = cart.Drive(mv, dt);
+                shove = lunge = Vector3.zero;
+            }
+            vy -= Gravity * Perks.Now.gravity * dt;
             var hit = cc.Move((vel + shove + lunge + Vector3.up * vy) * dt);
             if ((hit & CollisionFlags.Above) != 0 && vy > 0) vy = 0;
 
@@ -430,14 +483,23 @@ namespace Street
                     face = rig.yaw + Mathf.Clamp(d, -70, 70);
                 }
             }
+            if (slide)
+            {
+                face = Mathf.Atan2(slideDir.x, slideDir.z) * Mathf.Rad2Deg;
+                reverse = false;
+            }
+            if (cart) face = cart.Yaw;
             if (!Dead) modelYaw = Mathf.SmoothDampAngle(modelYaw, face, ref yawVel, 0.09f);
             float tip = Mathf.Sin(Mathf.PI * Mathf.Clamp01((Age - dashAt) / (DashTime + 0.12f))) * 24;
             model.rotation = Quaternion.AngleAxis(tip, Vector3.Cross(Vector3.up, dashDir)) * Quaternion.Euler(0, modelYaw, 0);
-            model.localPosition = Vector3.down * (0.004f * tip);
-            anim.SetFloat("Speed", dash ? 6 : speed, 0.08f, dt);
+            // Fast enough, she stands on the lower bar and lets the wheels do the work.
+            perch = Mathf.MoveTowards(perch, cart && speed > 4.2f ? 1 : 0, dt * 5);
+            model.localPosition = Vector3.down * (0.004f * tip) + Vector3.up * (0.16f * perch);
+            anim.SetBool("Slide", slide);
+            anim.SetFloat("Speed", dash ? 6 : perch > 0.5f ? 0 : speed, 0.08f, dt);
             anim.SetFloat("Dir", reverse ? -1 : 1);
             anim.SetBool("Air", air > 0.12f);
-            anim.SetBool("Crouch", duck > 0.35f);
+            anim.SetBool("Crouch", duck > 0.35f && !slide);
             if (!coverTold && live && Game.I.Alive.Count > 0 && duck == 0 && Cover.Near(transform.position, 1.1f))
             {
                 coverTold = true;
@@ -449,7 +511,7 @@ namespace Street
                 Loose.Kick(transform.position + vel.normalized * 0.2f, vel);
             }
 
-            if (Grounded) step += speed * dt;
+            if (Grounded && !slide && perch < 0.5f) step += speed * dt;
             if (speed > 1 && step > (sprint ? 1.7f : 1.15f))
             {
                 step = 0;
@@ -458,6 +520,47 @@ namespace Street
             if (live && Hp < maxHp * 0.35f && now > LastHurt + 6) Hp = Mathf.Min(maxHp * 0.35f, Hp + 4 * dt);
             blood = Mathf.MoveTowards(blood, 0, dt * 0.006f);
             if (Mathf.Abs(blood - shownBlood) > 0.02f) Stain();
+        }
+
+        // Slide: out of a run, feet first, under the arms and through the legs of whoever stands there. The gun keeps firing.
+        const float SlideTime = 0.85f;
+        float slideAt = -9, perch;
+        Vector3 slideDir;
+        readonly System.Collections.Generic.List<Zombie> tripped = new System.Collections.Generic.List<Zombie>();
+        public bool Sliding => Age - slideAt < SlideTime;
+
+        void Slide()
+        {
+            slideAt = Age;
+            slideDir = vel.normalized;
+            low = false;
+            tripped.Clear();
+            StopFit();
+            Sfx.Play(Sfx.Dash, transform.position, 0.5f, 0.8f);
+        }
+
+        void Skid()
+        {
+            float u = (Age - slideAt) / SlideTime;
+            vel = slideDir * Mathf.Lerp(9.2f, 4.2f, u * u);
+            lunge = Vector3.zero;
+            if (Time.frameCount % 3 == 0)
+                Fx.I.Dust(transform.position + slideDir * 0.3f, 0.5f, 2, new Color(1, 0.97f, 0.94f, 0.8f), 0.24f);
+            for (int i = Game.I.Alive.Count - 1; i >= 0; i--)
+            {
+                if (i >= Game.I.Alive.Count) continue;
+                var z = Game.I.Alive[i];
+                Vector3 d = z.Spot - transform.position;
+                if (z.Big || z.Fallen || tripped.Contains(z) || Mathf.Abs(d.y) > 0.8f) continue;
+                d.y = 0;
+                if (d.magnitude > 1.05f || Vector3.Dot(d, slideDir) < -0.3f) continue;
+                tripped.Add(z);
+                z.Fall(slideDir * 4.4f + Vector3.up * 3.4f, 1.6f, z.Spot + Vector3.up * 0.15f, slideDir * 40);
+                Sfx.Play(Sfx.Land, z.Spot, 0.9f, 0.8f);
+                Hud.I?.Shout(tripped.Count > 2 ? "ストライク！！" : "スパーン！", z.Core, 1.4f);
+                Fury.Add(0.03f);
+                rig.Shake(0.15f);
+            }
         }
 
         void Dash(Vector2 mv)
@@ -478,6 +581,7 @@ namespace Street
                     Perfect();
                     break;
                 }
+            if (!perfect) Perks.Dodged(false);
         }
 
         /// The blow went through an afterimage.
@@ -491,6 +595,7 @@ namespace Street
             Sfx.Play(Sfx.Slow, transform.position, 0.7f, 1.3f);
             Sfx.Play(Sfx.Ting, transform.position, 0.6f, 1.2f);
             if (Manga.I != null) Manga.I.Dodged();
+            Perks.Dodged(true);
         }
 
         /// The weapon comes out of its holster again.
@@ -515,12 +620,12 @@ namespace Street
 
         void LateUpdate()
         {
-            if (Fury.On && !Dead)
+            if (Stunt.Now && !Dead)
             {
                 if (Game.Playing)
                 {
                     rig.Tick(false, Clock.Delta);
-                    Fury.Pose();
+                    Stunt.Now.Pose();
                 }
                 return;
             }
@@ -528,7 +633,7 @@ namespace Street
             rig.Tick(Aiming && !gun.Blade || Fitting, dt);
             if (Dead) return;
 
-            bool hot = Aiming || gun.Reloading || melee.Busy || Fitting || Time.time < gun.LastShot + 1.6f;
+            bool hot = Aiming || Toss.Busy || gun.Reloading || melee.Busy || Fitting || Time.time < gun.LastShot + 1.6f;
             ready = Mathf.MoveTowards(ready, sprint ? 0 : 1, dt * 5);
             lower = Mathf.MoveTowards(lower, hot ? 0 : 1, dt * (hot ? 9 : 2.5f));
             melee.Advance();
@@ -548,9 +653,19 @@ namespace Street
             if (gun.Blade)
                 melee.Hold(ready, Aiming, draw);
             else HoldGun(pistol);
+            if (Cart.Ridden && !Toss.Busy && gun.LeftHandAway <= 0) Steer();
+            Toss.Pose();
             if (melee.Knife)
                 melee.HoldKnife();
             else melee.Sheathe();
+        }
+
+        /// One hand on the handlebar: safety first.
+        void Steer()
+        {
+            var g = Cart.Ridden.grip;
+            left.fist = true;
+            Solve(left, g.position - g.right * 0.12f, (g.forward - g.up * 0.25f).normalized, -g.up, -g.right - g.up);
         }
 
         /// Long guns: butt in the shoulder pocket. Pistol: both arms out. Muzzle on the crosshair, relaxed when nothing happens.
@@ -647,12 +762,15 @@ namespace Street
 
         public void Hurt(float dmg, Vector3 from)
         {
-            if (Dead || !Game.Playing || Fury.On) return;
+            if (Dead || !Game.Playing || Stunt.Now) return;
             if (Dodging)
             {
                 Perfect();
                 return;
             }
+            dmg *= Perks.Now.foeHurt;
+            Perks.Hurt(ref dmg, from);
+            if (dmg <= 0) return;
             Vector3 away = Vector3.ProjectOnPlane(transform.position - from, Vector3.up).normalized;
             if (gun.Blade && Aiming && !melee.Busy && Vector3.Dot(Quaternion.Euler(0, rig.yaw, 0) * Vector3.forward, -away) > 0.3f)
             {
@@ -673,11 +791,12 @@ namespace Street
             if (Hp > 0 && Hp < maxHp * 0.3f) Manga.I?.Memory();
             Sfx.Play(Sfx.Hurt, transform.position, 0.7f, Random.Range(0.95f, 1.08f));
             vel += away * 2.5f;
-            if (Hp > 0) return;
+            if (Hp > 0 || !Perks.Dies()) return;
             Hp = 0;
             Dead = true;
             anim.SetBool("Crouch", false);
             StopFit();
+            Toss.Cancel();
             anim.SetTrigger("Die");
             gun.Drop();
             melee.Sheathe();
@@ -694,7 +813,15 @@ namespace Street
         public bool Heal(float v)
         {
             if (Hp >= maxHp || Dead) return false;
-            Hp = Mathf.Min(maxHp, Hp + v);
+            Hp = Mathf.Min(maxHp, Hp + v * Perks.Now.heal);
+            return true;
+        }
+
+        /// The same without small print.
+        public bool Mend(float v)
+        {
+            if (v > 0 && Hp >= maxHp || Dead) return false;
+            Hp = Mathf.Clamp(Hp + v, 1, maxHp);
             return true;
         }
 

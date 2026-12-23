@@ -38,18 +38,9 @@ namespace Street
             On(belly, k == ZombieKind.Bomber);
             On(sign, boss);
             System.Array.Clear(plate, 0, plate.Length);
-            if (sam)
-            {
-                plate[2] = 90;
-                plate[1] = 150;
-                plate[3] = plate[7] = 50;
-            }
-            else if (boss)
-            {
-                plate[2] = 420;
-                plate[1] = 700;
-                plate[3] = plate[7] = 220;
-            }
+            plate[2] = Breed.helmet;
+            plate[1] = Breed.armour;
+            plate[3] = plate[7] = Breed.pads;
             if (boss && bossMoves) anim.runtimeAnimatorController = bossMoves;
             carry = sam || boss ? 1 : 0;
             if (carry > 0) anim.SetLayerWeight(1, 1);

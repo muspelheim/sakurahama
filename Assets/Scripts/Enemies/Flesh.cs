@@ -88,8 +88,25 @@ namespace Street
     /// A piece cut off a zombie: a copy of the whole body that draws and simulates only that piece.
     public class Gib : MonoBehaviour
     {
+        /// Pieces that still lie about.
+        public static readonly List<Gib> All = new List<Gib>();
+        /// Whose it was.
+        public Zombie owner;
         Rigidbody[] own;
         float born;
+        bool hold;
+
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
+
+        /// In her hand, or thrown: it does not freeze meanwhile.
+        public void Hold(bool on)
+        {
+            hold = on;
+            born = Time.time;
+            foreach (var r in own)
+                if (r) r.detectCollisions = !on;
+        }
 
         public static Gib Make(Zombie z, int[] parts, Vector4 a, Vector4 b, Vector3 velocity, float spin)
         {
@@ -151,15 +168,18 @@ namespace Street
             var gib = g.AddComponent<Gib>();
             gib.own = keep.ToArray();
             gib.born = Time.time;
+            gib.owner = z;
             Gore.I.Keep(g);
             return gib;
         }
 
         public Transform Root => own[0].transform;
-        bool flat;
+        bool flat, still;
 
         void Update()
         {
+            if (hold || still && Time.time > born + 6.5f) return;
+            still = false;
             if (!flat && Time.time > born + 2.5f)
             {
                 flat = true;
@@ -171,7 +191,7 @@ namespace Street
                 r.isKinematic = true;
                 r.detectCollisions = false;
             }
-            enabled = false;
+            still = true;
         }
     }
 }

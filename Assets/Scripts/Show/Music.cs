@@ -91,7 +91,7 @@ namespace Street
                 Play(now);   // no clean loop point: fade into itself
             else if (!src[cur].isPlaying && now.clip.loadState == AudioDataLoadState.Loaded && Application.isFocused) src[cur].Play();
             float quiet = g.State == Game.Phase.Paused || g.State == Game.Phase.Bag
-                || g.State == Game.Phase.Shop ? 0.45f : Player.I && Player.I.Fury.On ? 0.35f : g.State == Game.Phase.Lost ? 0.3f : 1,
+                || g.State == Game.Phase.Shop ? 0.45f : Stunt.Now ? 0.35f : g.State == Game.Phase.Lost ? 0.3f : 1,
                 dt = Time.unscaledDeltaTime / Fade;
             for (int i = 0; i < 2; i++)
             {

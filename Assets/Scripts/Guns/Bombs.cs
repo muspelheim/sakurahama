@@ -251,6 +251,7 @@ namespace Street
         float born, floor;
         Vector3 vel;
         bool air = true;
+        public Transform carrier;
 
         /// The simple kind is common, the cat is not.
         public static int Luck()
@@ -280,6 +281,12 @@ namespace Street
             float dt = Time.deltaTime, t = Time.time - born;
             var p = Player.I;
             Vector3 at = transform.position;
+            if (carrier)
+            {
+                transform.position = carrier.position;
+                floor = p.transform.position.y;
+                return;
+            }
             if (air)
             {
                 vel += Vector3.down * (13 * dt);

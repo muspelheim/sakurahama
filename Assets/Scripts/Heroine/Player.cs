@@ -53,6 +53,12 @@ namespace Street
         public bool Snared => Age < snareUntil;
 
         /// Something has her by the ankle. A dodge tears her loose.
+        /// Wind, a shock wave: carries her along, but not faster than 'most'.
+        public void Push(Vector3 v, float most = 10)
+        {
+            if (gale.magnitude < most) gale = Vector3.ClampMagnitude(gale + v, most);
+        }
+
         public void Snare(float seconds)
         {
             if (Dodging || Dead || Stunt.Now || Cart.Ridden) return;
@@ -63,7 +69,7 @@ namespace Street
 
         const float Gravity = 18, JumpSpeed = 5.7f;
         CharacterController cc;
-        Vector3 vel, shove, lunge;
+        Vector3 vel, shove, lunge, gale;
         float vy, modelYaw, yawVel, ready = 1, lower, step, air, jumpAsk = -9, jumpedAt = -9, draw = 1, stepOffset, blood, shownBlood = -1;
         bool sprint, reverse;
         int leaps;
@@ -416,6 +422,7 @@ namespace Street
             }
             shove = Vector3.Lerp(shove, Vector3.ClampMagnitude(push, 2.6f), 1 - Mathf.Exp(-14 * dt));
             lunge = Vector3.MoveTowards(lunge, Vector3.zero, 16 * dt);
+            gale = Vector3.MoveTowards(gale, Vector3.zero, 18 * dt);
 
             // Jump: a press shortly before landing or just after leaving an edge still counts.
             Grounded = cc.isGrounded && vy <= 0;
@@ -460,7 +467,7 @@ namespace Street
                 shove = lunge = Vector3.zero;
             }
             vy -= Gravity * Perks.Now.gravity * dt;
-            var hit = cc.Move((vel + shove + lunge + Vector3.up * vy) * dt);
+            var hit = cc.Move((vel + shove + lunge + gale + Vector3.up * vy) * dt);
             if ((hit & CollisionFlags.Above) != 0 && vy > 0) vy = 0;
 
             float speed = vel.magnitude, face = rig.yaw;

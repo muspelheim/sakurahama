@@ -308,6 +308,17 @@ namespace Street
             return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
         }
 
+        /// A black bar across the picture, as in the cinema.
+        internal Image Bar(bool top)
+        {
+            var i = Img(transform, null, new Color(0, 0, 0, 0.94f), new Vector2(0.5f, top ? 1 : 0), Vector2.zero, new Vector2(0, 170));
+            var r = i.rectTransform;
+            r.anchorMin = new Vector2(0, top ? 1 : 0);
+            r.anchorMax = new Vector2(1, top ? 1 : 0);
+            i.transform.SetAsFirstSibling();
+            return i;
+        }
+
         internal Image Img(Transform p, Sprite s, Color c, Vector2 anchor, Vector2 pos, Vector2 size)
         {
             var i = new GameObject("Image").AddComponent<Image>();

@@ -1,0 +1,118 @@
+t=1,2 wave=1 left=6 kills=0 yen=0 rage=0,00 boss=0 kinds=WW hp=100 draw=2,1 gun=Swords 0000 ammo=0 state=Play down=0 crawl=0 event=None pos=(-0.45, -0.01, -10.29) far=19 rigJumps=0 all=0
+t=4,2 wave=1 left=6 kills=0 yen=0 rage=0,00 boss=0 kinds=WWW hp=100 draw=2,5 gun=Swords 0000 ammo=0 state=Play down=0 crawl=0 event=None pos=(-4.79, 0.11, -23.32) far=0 rigJumps=0 all=0
+  jump t=4,46 4,9cm shot=103,46s hurt=103,46s aim=False y=0,11 dist=2,35 side=0,42 open=1,00 aim=0,00 kick=0,0 shake=0,23 turn=0,00
+  jump t=4,95 4,6cm shot=103,95s hurt=103,95s aim=False y=0,11 dist=2,27 side=0,42 open=0,97 aim=0,00 kick=0,0 shake=0,03 turn=0,00
+  jump t=4,96 4,9cm shot=103,96s hurt=103,96s aim=False y=0,11 dist=2,17 side=0,42 open=0,92 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=4,98 3,4cm shot=103,98s hurt=103,98s aim=False y=0,11 dist=2,04 side=0,42 open=0,87 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=5,13 3,2cm shot=104,13s hurt=104,13s aim=False y=0,11 dist=1,23 side=0,42 open=0,52 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=6,90 3,2cm shot=105,90s hurt=105,90s aim=False y=0,11 dist=2,35 side=0,42 open=1,00 aim=0,00 kick=0,0 shake=0,14 turn=0,00
+t=7,2 wave=1 left=8 kills=3 yen=330 rage=0,23 boss=0 kinds=WWWWWRWW hp=100 draw=2,7 gun=Swords 0000 ammo=0 state=Play down=0 crawl=0 event=Rush pos=(5.21, 0.11, -26.51) far=0 rigJumps=16 all=19
+  jump t=9,73 3,1cm shot=108,73s hurt=108,73s aim=False y=0,11 dist=2,35 side=0,19 open=1,00 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=9,75 3,1cm shot=108,75s hurt=108,75s aim=False y=0,11 dist=2,35 side=0,13 open=1,00 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=9,77 3,9cm shot=108,77s hurt=108,77s aim=False y=0,11 dist=2,35 side=0,10 open=1,00 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=10,05 7,5cm shot=109,05s hurt=109,05s aim=False y=0,11 dist=2,28 side=0,17 open=0,97 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=10,07 8,1cm shot=109,07s hurt=109,07s aim=False y=0,11 dist=2,12 side=0,19 open=0,90 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=10,13 3,0cm shot=109,13s hurt=109,13s aim=False y=0,11 dist=1,57 side=0,26 open=0,67 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+  jump t=10,18 3,4cm shot=109,18s hurt=109,18s aim=False y=0,11 dist=1,44 side=0,30 open=0,61 aim=0,00 kick=0,0 shake=0,00 turn=0,00
+t=10,2 wave=1 left=5 kills=6 yen=750 rage=0,49 boss=0 kinds=WWWRW hp=100 draw=3,3 gun=Swords 0000 ammo=0 state=Play down=0 crawl=0 event=Rush pos=(5.20, 0.11, -23.22) far=0 rigJumps=28 all=45
+[Error] Can't remove Humanoid (Script) because Vrm10Instance (Script) depends on it
+
+  jump t=12,23 5,9cm shot=111,23s hurt=111,23s aim=False y=-0,01 dist=2,35 side=0,42 open=1,00 aim=0,00 kick=0,0 shake=0,23 turn=0,00
+t=13,3 wave=1 left=2 kills=9 yen=1080 rage=0,88 boss=0 kinds=WR hp=100 draw=5,7 gun=Swords 0001 ammo=0 state=Play down=0 crawl=0 event=Rush pos=(0.21, 0.79, -18.99) far=0 rigJumps=41 all=63
+  jump t=13,71 9,2cm shot=112,71s hurt=112,71s aim=False y=-0,01 dist=2,27 side=0,40 open=1,00 aim=0,01 kick=0,0 shake=0,14 turn=0,00
+  jump t=13,73 6,3cm shot=112,73s hurt=112,73s aim=False y=-0,01 dist=2,30 side=0,41 open=1,00 aim=0,00 kick=0,0 shake=0,10 turn=0,00
+t=16,3 wave=1 left=0 kills=11 yen=2180 rage=1,00 boss=0 kinds= hp=100 draw=2,5 gun=Swords 0001 ammo=0 state=Play down=0 crawl=0 event=None pos=(-2.73, -0.01, -15.83) far=0 rigJumps=53 all=100
+t=19,3 wave=2 left=10 kills=11 yen=280 rage=1,00 boss=0 kinds=WW hp=120 draw=2,0 gun=Pistol 0000 ammo=12 state=Play down=0 crawl=0 event=None pos=(-4.31, 0.11, -7.40) far=20 rigJumps=55 all=110
+t=22,3 wave=2 left=10 kills=11 yen=280 rage=1,00 boss=0 kinds=WWSWR hp=120 draw=4,8 gun=Pistol 0000 ammo=2 state=Play down=0 crawl=0 event=None pos=(-2.95, -0.01, -11.71) far=0 rigJumps=67 all=126
+t=25,3 wave=2 left=8 kills=13 yen=520 rage=1,00 boss=0 kinds=WSWWWR hp=106 draw=4,0 gun=Pistol 0000 ammo=9 state=Play down=0 crawl=0 event=Rain pos=(-2.95, -0.01, -11.71) far=0 rigJumps=85 all=150
+t=28,3 wave=2 left=6 kills=20 yen=1660 rage=0,00 boss=0 kinds=WWRWWW hp=106 draw=6,6 gun=Pistol 0000 ammo=6 state=Play down=0 crawl=1 event=Rain pos=(-3.87, 0.11, -15.36) far=0 rigJumps=102 all=173
+t=31,3 wave=2 left=5 kills=21 yen=1790 rage=0,06 boss=0 kinds=WWWWW hp=106 draw=5,1 gun=Pistol 0000 ammo=12 state=Play down=0 crawl=1 event=None pos=(-4.66, 0.11, -13.81) far=0 rigJumps=118 all=192
+t=34,4 wave=2 left=4 kills=22 yen=1900 rage=0,12 boss=0 kinds=WWWW hp=106 draw=4,5 gun=Pistol 0000 ammo=6 state=Play down=0 crawl=1 event=Sale pos=(-6.04, 0.97, -14.84) far=0 rigJumps=134 all=204
+t=37,4 wave=2 left=3 kills=23 yen=2140 rage=0,40 boss=0 kinds=WWW hp=106 draw=4,3 gun=Pistol 0000 ammo=0 state=Play down=0 crawl=2 event=Sale pos=(-1.67, -0.01, -20.18) far=0 rigJumps=135 all=209
+t=40,4 wave=2 left=1 kills=25 yen=2560 rage=0,58 boss=0 kinds=W hp=106 draw=3,2 gun=Pistol 0000 ammo=6 state=Play down=0 crawl=1 event=Sale pos=(1.32, -0.01, -24.17) far=0 rigJumps=143 all=238
+t=43,4 wave=2 left=0 kills=26 yen=2800 rage=0,65 boss=0 kinds= hp=106 draw=5,0 gun=Pistol 0000 ammo=0 state=Play down=0 crawl=0 event=Sale pos=(-1.04, -0.01, -22.51) far=0 rigJumps=151 all=274
+t=46,4 wave=2 left=0 kills=26 yen=2800 rage=0,65 boss=0 kinds= hp=106 draw=2,3 gun=Pistol 0100 ammo=12 state=Play down=0 crawl=0 event=Sale pos=(-4.05, 0.11, -12.61) far=0 rigJumps=159 all=282
+t=49,4 wave=3 left=14 kills=26 yen=600 rage=1,00 boss=0 kinds=BWB hp=106 draw=4,4 gun=Shotgun 0100 ammo=6 state=Play down=0 crawl=1 event=None pos=(-0.55, -0.01, -10.82) far=0 rigJumps=179 all=315
+t=52,5 wave=3 left=14 kills=26 yen=600 rage=1,00 boss=0 kinds=BWBSWW hp=106 draw=5,1 gun=Shotgun 1100 ammo=3 state=Play down=1 crawl=1 event=None pos=(-0.55, -0.01, -10.82) far=0 rigJumps=179 all=315
+t=55,5 wave=3 left=11 kills=29 yen=960 rage=1,00 boss=0 kinds=BBSWW hp=106 draw=4,9 gun=Shotgun 1100 ammo=0 state=Play down=0 crawl=0 event=Parcel pos=(-0.55, 0.81, -10.82) far=0 rigJumps=179 all=315
+t=58,5 wave=3 left=8 kills=32 yen=1580 rage=0,00 boss=0 kinds=SWWS hp=106 draw=4,5 gun=Shotgun 1200 ammo=4 state=Play down=0 crawl=0 event=Parcel pos=(0.98, -0.01, -19.18) far=0 rigJumps=198 all=335
+t=61,5 wave=3 left=6 kills=34 yen=1970 rage=0,23 boss=0 kinds=SWWB hp=92 draw=3,8 gun=Shotgun 1200 ammo=1 state=Play down=0 crawl=0 event=Parcel pos=(1.03, -0.01, -17.66) far=26 rigJumps=210 all=346
+t=64,5 wave=3 left=6 kills=34 yen=1970 rage=0,23 boss=0 kinds=SWWBWW hp=92 draw=3,6 gun=Shotgun 1200 ammo=1 state=Play down=0 crawl=0 event=Parcel pos=(0.84, -0.01, -16.18) far=0 rigJumps=221 all=355
+t=67,5 wave=3 left=6 kills=34 yen=1970 rage=0,23 boss=0 kinds=SWWBWW hp=92 draw=3,8 gun=Shotgun 1200 ammo=3 state=Play down=0 crawl=0 event=Parcel pos=(0.84, -0.01, -16.18) far=0 rigJumps=221 all=355
+t=70,5 wave=3 left=4 kills=36 yen=2180 rage=0,35 boss=0 kinds=SWWB hp=92 draw=3,9 gun=Shotgun 1200 ammo=2 state=Play down=0 crawl=0 event=Parcel pos=(0.84, -0.01, -16.18) far=0 rigJumps=221 all=355
+t=73,6 wave=3 left=3 kills=37 yen=2360 rage=0,49 boss=0 kinds=WWB hp=78 draw=3,6 gun=Shotgun 1200 ammo=1 state=Play down=0 crawl=1 event=Parcel pos=(1.18, -0.01, -16.18) far=0 rigJumps=229 all=366
+t=76,6 wave=3 left=2 kills=38 yen=2570 rage=0,58 boss=0 kinds=WB hp=78 draw=4,3 gun=Shotgun 1200 ammo=1 state=Play down=0 crawl=1 event=Parcel pos=(1.18, 0.70, -16.18) far=0 rigJumps=239 all=382
+t=79,6 wave=3 left=0 kills=40 yen=2880 rage=0,70 boss=0 kinds= hp=78 draw=3,2 gun=Shotgun 1200 ammo=2 state=Play down=0 crawl=0 event=Parcel pos=(-0.86, -0.01, -16.59) far=0 rigJumps=250 all=406
+  jump t=82,47 4,6cm shot=181,47s hurt=11,55s aim=False y=0,11 dist=1,19 side=0,28 open=0,90 aim=1,00 kick=0,0 shake=0,00 turn=1,00
+t=82,6 wave=4 left=18 kills=40 yen=80 rage=1,00 boss=0 kinds=S hp=98 draw=4,3 gun=Rifle 1200 ammo=30 state=Play down=0 crawl=0 event=Parcel pos=(-5.76, 0.11, -13.92) far=20 rigJumps=269 all=444
+t=85,6 wave=4 left=16 kills=42 yen=490 rage=1,00 boss=0 kinds=SRBS hp=98 draw=3,5 gun=Rifle 1201 ammo=10 state=Play down=0 crawl=0 event=Parcel pos=(-4.63, 0.11, -16.67) far=0 rigJumps=269 all=447
+t=88,6 wave=4 left=16 kills=42 yen=490 rage=1,00 boss=0 kinds=SRBSRR hp=98 draw=4,2 gun=Rifle 1211 ammo=7 state=Play down=0 crawl=0 event=Parcel pos=(-4.28, 0.11, -16.99) far=0 rigJumps=278 all=457
+t=91,7 wave=4 left=16 kills=43 yen=620 rage=1,00 boss=0 kinds=SBSRRWWBWWW hp=98 draw=5,2 gun=Rifle 1211 ammo=0 state=Play down=1 crawl=0 event=Rain pos=(-1.57, -0.01, -19.77) far=0 rigJumps=296 all=478
+t=94,7 wave=4 left=13 kills=51 yen=2310 rage=0,09 boss=0 kinds=RWWBWWWW hp=98 draw=7,0 gun=Rifle 1211 ammo=27 state=Play down=1 crawl=0 event=Rain pos=(-3.32, -0.01, -16.83) far=0 rigJumps=309 all=496
+t=97,7 wave=4 left=13 kills=51 yen=2310 rage=0,32 boss=0 kinds=RWWBWWWWWWWRR hp=98 draw=4,9 gun=Rifle 1211 ammo=22 state=Play down=3 crawl=1 event=None pos=(-6.05, 0.69, -16.41) far=0 rigJumps=324 all=533
+t=100,7 wave=4 left=11 kills=54 yen=2670 rage=0,75 boss=0 kinds=BWWWWWWWRRW hp=92 draw=6,3 gun=Rifle 1211 ammo=3 state=Play down=1 crawl=4 event=Gold pos=(-4.20, 0.11, -21.88) far=0 rigJumps=324 all=533
+  jump t=101,26 4,1cm shot=0,24s hurt=0,82s aim=False y=0,11 dist=2,35 side=0,42 open=1,00 aim=0,00 kick=0,0 shake=0,14 turn=1,00
+  jump t=101,27 4,7cm shot=0,25s hurt=0,83s aim=False y=0,11 dist=2,35 side=0,42 open=1,00 aim=0,00 kick=0,0 shake=0,10 turn=1,00
+t=103,7 wave=4 left=9 kills=56 yen=2940 rage=0,90 boss=0 kinds=BWWWWWRRW hp=92 draw=6,0 gun=Rifle 1211 ammo=37 state=Play down=0 crawl=3 event=Gold pos=(0.20, -0.01, -28.96) far=0 rigJumps=326 all=536
+  jump t=104,09 5,6cm shot=0,97s hurt=3,65s aim=False y=-0,01 dist=0,45 side=0,36 open=0,19 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+t=106,7 wave=4 left=2 kills=63 yen=4360 rage=0,00 boss=0 kinds=WW hp=92 draw=4,8 gun=Rifle 1211 ammo=27 state=Play down=0 crawl=0 event=Gold pos=(0.64, 0.08, -26.09) far=0 rigJumps=335 all=541
+t=109,7 wave=4 left=1 kills=64 yen=4580 rage=0,09 boss=0 kinds=W hp=92 draw=2,3 gun=Rifle 1221 ammo=35 state=Play down=0 crawl=0 event=Gold pos=(-1.62, -0.01, -30.96) far=26 rigJumps=362 all=592
+t=112,7 wave=4 left=1 kills=64 yen=4580 rage=0,09 boss=0 kinds=W hp=92 draw=2,2 gun=Rifle 1221 ammo=35 state=Play down=0 crawl=0 event=Gold pos=(-2.55, -0.01, -35.55) far=0 rigJumps=384 all=606
+t=115,7 wave=4 left=1 kills=64 yen=4580 rage=0,09 boss=0 kinds=W hp=92 draw=2,2 gun=Rifle 1221 ammo=35 state=Play down=0 crawl=0 event=Gold pos=(-0.21, -0.01, -35.95) far=0 rigJumps=399 all=619
+t=118,7 wave=4 left=1 kills=64 yen=4580 rage=0,09 boss=0 kinds=W hp=92 draw=2,1 gun=Rifle 1221 ammo=35 state=Play down=0 crawl=0 event=Gold pos=(-0.21, 0.45, -35.95) far=0 rigJumps=407 all=628
+t=121,8 wave=4 left=1 kills=64 yen=4580 rage=0,09 boss=0 kinds=W hp=92 draw=2,5 gun=Rifle 1221 ammo=35 state=Play down=0 crawl=0 event=Gold pos=(1.72, -0.01, -38.58) far=0 rigJumps=429 all=645
+t=124,8 wave=5 left=13 kills=64 yen=280 rage=1,00 boss=4690 kinds=B hp=160 draw=5,0 gun=Swords 0001 ammo=0 state=Play down=0 crawl=0 event=None pos=(3.10, -0.01, -34.37) far=0 rigJumps=440 all=675
+  jump t=126,85 3,2cm shot=225,85s hurt=26,41s aim=False y=-0,01 dist=2,67 side=0,42 open=1,00 aim=0,35 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,46 3,2cm shot=226,46s hurt=27,02s aim=False y=-0,01 dist=3,56 side=0,42 open=1,00 aim=0,28 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,47 4,0cm shot=226,47s hurt=27,03s aim=False y=-0,01 dist=3,47 side=0,42 open=1,00 aim=0,35 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,49 4,3cm shot=226,49s hurt=27,05s aim=False y=-0,01 dist=3,34 side=0,42 open=1,00 aim=0,42 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,51 4,1cm shot=226,51s hurt=27,07s aim=False y=-0,01 dist=3,17 side=0,42 open=1,00 aim=0,49 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,52 3,4cm shot=226,52s hurt=27,08s aim=False y=-0,01 dist=2,97 side=0,42 open=1,00 aim=0,56 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,59 3,2cm shot=226,59s hurt=27,15s aim=False y=-0,01 dist=2,16 side=0,41 open=1,00 aim=0,84 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,61 4,2cm shot=226,61s hurt=27,17s aim=False y=-0,01 dist=2,01 side=0,41 open=1,00 aim=0,91 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,62 4,5cm shot=226,62s hurt=27,18s aim=False y=-0,01 dist=1,91 side=0,41 open=1,00 aim=0,98 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,64 4,1cm shot=226,64s hurt=27,20s aim=False y=-0,01 dist=1,85 side=0,40 open=1,00 aim=1,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=127,66 3,2cm shot=226,66s hurt=27,22s aim=False y=-0,01 dist=1,81 side=0,40 open=1,00 aim=1,00 kick=0,0 shake=0,00 turn=1,00
+t=127,8 wave=5 left=12 kills=65 yen=380 rage=0,00 boss=3930 kinds=BB hp=160 draw=2,5 gun=Swords 0003 ammo=0 state=Play down=0 crawl=0 event=None pos=(-0.31, -0.01, -46.64) far=0 rigJumps=468 all=707
+  jump t=130,63 3,7cm shot=229,63s hurt=0,45s aim=False y=-0,01 dist=3,03 side=0,42 open=0,99 aim=0,53 kick=0,0 shake=0,00 turn=1,00
+  jump t=130,72 3,3cm shot=229,72s hurt=0,54s aim=False y=-0,01 dist=2,06 side=0,41 open=0,99 aim=0,88 kick=0,0 shake=0,00 turn=1,00
+  jump t=130,73 3,9cm shot=229,73s hurt=0,55s aim=False y=-0,01 dist=1,94 side=0,41 open=0,99 aim=0,95 kick=0,0 shake=0,00 turn=1,00
+  jump t=130,75 3,8cm shot=229,75s hurt=0,57s aim=False y=-0,01 dist=1,86 side=0,40 open=0,99 aim=1,00 kick=0,0 shake=0,00 turn=1,00
+t=130,8 wave=5 left=12 kills=65 yen=380 rage=0,43 boss=3930 kinds=BBWWW hp=126 draw=2,6 gun=Swords 0003 ammo=0 state=Play down=0 crawl=1 event=None pos=(-1.34, -0.01, -50.20) far=0 rigJumps=475 all=715
+  jump t=130,77 3,0cm shot=229,77s hurt=0,59s aim=False y=-0,01 dist=1,81 side=0,40 open=0,99 aim=1,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=131,63 3,1cm shot=230,63s hurt=1,45s aim=False y=-0,01 dist=1,84 side=0,40 open=1,00 aim=0,72 kick=0,0 shake=0,00 turn=1,00
+  jump t=131,65 3,8cm shot=230,65s hurt=1,47s aim=False y=-0,01 dist=1,93 side=0,40 open=1,00 aim=0,65 kick=0,0 shake=0,00 turn=1,00
+  jump t=131,67 4,1cm shot=230,67s hurt=1,49s aim=False y=-0,01 dist=2,06 side=0,40 open=1,00 aim=0,58 kick=0,0 shake=0,00 turn=1,00
+  jump t=131,68 4,0cm shot=230,68s hurt=1,50s aim=False y=-0,01 dist=2,23 side=0,40 open=1,00 aim=0,51 kick=0,0 shake=0,00 turn=1,00
+  jump t=131,70 3,3cm shot=230,70s hurt=1,52s aim=False y=-0,01 dist=2,43 side=0,40 open=1,00 aim=0,44 kick=0,0 shake=0,00 turn=1,00
+  jump t=131,78 3,8cm shot=230,78s hurt=1,60s aim=False y=-0,01 dist=3,39 side=0,40 open=1,00 aim=0,09 kick=0,0 shake=0,00 turn=1,00
+  jump t=131,80 4,1cm shot=230,80s hurt=1,62s aim=False y=-0,01 dist=3,49 side=0,40 open=1,00 aim=0,02 kick=0,0 shake=0,00 turn=1,00
+  jump t=131,82 3,6cm shot=230,82s hurt=1,64s aim=False y=-0,01 dist=3,55 side=0,41 open=1,00 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+t=133,8 wave=5 left=12 kills=65 yen=380 rage=0,68 boss=3877 kinds=BBWWWWRWWW hp=92 draw=3,5 gun=Swords 1003 ammo=0 state=Play down=0 crawl=2 event=None pos=(-1.18, -0.01, -49.80) far=0 rigJumps=492 all=732
+t=136,8 wave=5 left=9 kills=68 yen=790 rage=0,04 boss=2052 kinds=BBWRWWWWS hp=50 draw=7,1 gun=Swords 1003 ammo=0 state=Play down=1 crawl=1 event=None pos=(3.24, -0.01, -53.23) far=0 rigJumps=495 all=735
+  jump t=137,49 4,4cm shot=236,49s hurt=0,95s aim=False y=-0,01 dist=3,64 side=0,42 open=1,00 aim=0,00 kick=0,0 shake=0,14 turn=1,00
+  jump t=137,51 3,6cm shot=236,51s hurt=0,97s aim=False y=-0,01 dist=3,64 side=0,42 open=1,00 aim=0,00 kick=0,0 shake=0,10 turn=1,00
+t=139,8 wave=5 left=9 kills=69 yen=920 rage=0,44 boss=1676 kinds=BBWWWWWSW hp=50 draw=4,9 gun=Swords 1003 ammo=0 state=Play down=1 crawl=2 event=Rain pos=(0.50, 0.30, -51.23) far=0 rigJumps=501 all=742
+t=142,8 wave=5 left=8 kills=75 yen=1730 rage=0,04 boss=445 kinds=BBWWWWSW hp=78 draw=7,4 gun=Swords 1003 ammo=0 state=Play down=2 crawl=1 event=Rain pos=(-2.43, -0.01, -50.35) far=0 rigJumps=503 all=744
+t=145,8 wave=5 left=7 kills=82 yen=8470 rage=0,93 boss=0 kinds=BWWWRWW hp=98 draw=5,7 gun=Swords 1003 ammo=0 state=Play down=0 crawl=0 event=Rush pos=(-3.86, 0.11, -41.35) far=0 rigJumps=506 all=750
+t=148,8 wave=5 left=2 kills=87 yen=9900 rage=0,00 boss=0 kinds=WW hp=98 draw=4,8 gun=Swords 1013 ammo=0 state=Play down=0 crawl=0 event=Rush pos=(-3.98, 0.11, -33.62) far=0 rigJumps=520 all=775
+  jump t=149,18 3,9cm shot=248,18s hurt=3,95s aim=False y=0,11 dist=2,31 side=0,41 open=1,00 aim=0,00 kick=0,0 shake=0,23 turn=1,00
+  jump t=150,77 5,7cm shot=249,77s hurt=5,54s aim=False y=0,11 dist=2,35 side=0,42 open=1,00 aim=0,00 kick=0,0 shake=0,23 turn=1,00
+t=151,8 wave=5 left=0 kills=89 yen=11290 rage=0,40 boss=0 kinds= hp=98 draw=3,0 gun=Swords 2013 ammo=0 state=Play down=0 crawl=0 event=None pos=(-5.51, 0.11, -25.15) far=0 rigJumps=539 all=790
+t=154,9 wave=5 left=0 kills=89 yen=11290 rage=0,40 boss=0 kinds= hp=98 draw=2,2 gun=Swords 2013 ammo=0 state=Play down=0 crawl=0 event=None pos=(-4.45, 0.11, -13.51) far=0 rigJumps=547 all=798
+  jump t=157,47 8,2cm shot=256,47s hurt=12,24s aim=False y=0,11 dist=2,35 side=0,34 open=1,00 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=157,50 3,0cm shot=256,50s hurt=12,27s aim=False y=0,11 dist=2,35 side=0,24 open=1,00 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=157,65 7,2cm shot=256,65s hurt=12,42s aim=False y=0,11 dist=2,28 side=0,09 open=0,97 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=157,67 10,7cm shot=256,67s hurt=12,44s aim=False y=0,11 dist=2,11 side=0,08 open=0,90 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=157,68 6,4cm shot=256,68s hurt=12,45s aim=False y=0,11 dist=1,88 side=0,08 open=0,80 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=157,75 3,5cm shot=256,75s hurt=12,52s aim=False y=0,11 dist=0,98 side=0,07 open=0,42 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=157,77 3,8cm shot=256,77s hurt=12,54s aim=False y=0,11 dist=0,83 side=0,07 open=0,35 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=157,78 3,6cm shot=256,78s hurt=12,55s aim=False y=0,11 dist=0,71 side=0,07 open=0,30 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+  jump t=157,80 3,3cm shot=256,80s hurt=12,57s aim=False y=0,11 dist=0,62 side=0,07 open=0,26 aim=0,00 kick=0,0 shake=0,00 turn=1,00
+t=157,9 wave=5 left=0 kills=89 yen=11290 rage=0,40 boss=0 kinds= hp=98 draw=5,0 gun=Swords 2013 ammo=0 state=Play down=0 crawl=0 event=None pos=(-5.78, 0.11, -8.27) far=0 rigJumps=566 all=849
+t=160,9 wave=5 left=0 kills=89 yen=11290 rage=0,40 boss=0 kinds= hp=98 draw=5,1 gun=Swords 2013 ammo=0 state=Play down=0 crawl=0 event=None pos=(-2.95, -0.01, -27.38) far=0 rigJumps=566 all=851
+t=163,9 wave=5 left=0 kills=89 yen=11290 rage=0,40 boss=0 kinds= hp=98 draw=2,4 gun=Swords 2013 ammo=0 state=Play down=0 crawl=0 event=None pos=(-2.90, -0.01, -47.26) far=0 rigJumps=566 all=851
+t=166,9 wave=5 left=0 kills=89 yen=11290 rage=0,40 boss=0 kinds= hp=98 draw=2,1 gun=Swords 2013 ammo=0 state=Won down=0 crawl=0 event=None pos=(-0.10, -0.01, -56.68) far=0 rigJumps=566 all=851
+t=169,9 wave=5 left=0 kills=89 yen=11290 rage=0,40 boss=0 kinds= hp=98 draw=1,9 gun=Swords 2013 ammo=0 state=Won down=0 crawl=0 event=None pos=(-0.10, -0.01, -56.68) far=0 rigJumps=566 all=851
+t=173,0 wave=5 left=0 kills=89 yen=11290 rage=0,40 boss=0 kinds= hp=98 draw=1,9 gun=Swords 2013 ammo=0 state=Won down=0 crawl=0 event=None pos=(-0.10, -0.01, -56.68) far=0 rigJumps=566 all=851
+END Won t=173 wave=5 kills=89 yen=11290 dodges=15 perfect=15 rage strikes=8 cans=15 record=0/0 heals=2 draw=2,0ms frames=14144 legs=21 arms=3 falls=57 crawls=15 pounces=5 vaults=4 throws=10 trips=3 covers broken=4 of 17 events=8 camera with turning: 851 jumps over 1.5 cm, worst 27,6 cm, 4,2 deg; rig alone: 566, worst 10,7 cm

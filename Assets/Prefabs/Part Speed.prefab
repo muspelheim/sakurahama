@@ -261,3 +261,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Street.Loot
   part: 1
   body: {fileID: 1120651369134525867}
+  carrier: {fileID: 0}

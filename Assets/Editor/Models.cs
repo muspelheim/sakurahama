@@ -798,6 +798,7 @@ namespace Street.EditorTools
                 Stamped(),
                 Cart()
             };
+            l.AddRange(Visitors());
             return l;
         }
     }

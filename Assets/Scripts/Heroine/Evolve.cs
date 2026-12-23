@@ -66,7 +66,14 @@ namespace Street
                 Fx.I.Crescent(at, Quaternion.LookRotation(f) * Quaternion.Euler(0, 0, Random.Range(-35f, 35f)), 1.1f, 2.3f, 0.6f,
                     new Color(0.65f, 0.95f, 1), 17);
             } };
-            return new[] { p, s, r, m };
+            var forms = new[] { p, s, r, m };
+            // Works only while that very weapon is in her hands.
+            for (int i = 0; i < forms.Length; i++)
+            {
+                var kind = (WeaponKind)i;
+                forms[i].perk.when = () => Player.I.gun && Player.I.gun.kind == kind && Player.I.gun.Evolved;
+            }
+            return forms;
         }
 
         /// From the very top. Nobody has ever seen the hand.

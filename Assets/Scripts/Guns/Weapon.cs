@@ -523,7 +523,7 @@ namespace Street
                 if (c.collider.gameObject.layer == Layers.Debris)
                 {
                     Fx.I.Impact(c.point, c.normal);
-                    Trap.Of(c.collider)?.Hit(Damage, dir);
+                    Target.Tell(c.collider, Damage, dir);
                     if (c.rigidbody && !c.rigidbody.isKinematic)
                         c.rigidbody.AddForceAtPosition((dir + Vector3.up * 0.35f) * (S.force * 0.22f), c.point, ForceMode.Impulse);
                 }

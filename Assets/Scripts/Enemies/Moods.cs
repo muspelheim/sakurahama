@@ -27,6 +27,21 @@ namespace Street
             blindUntil = Time.time + seconds;
         }
 
+        /// Has no idea where she is: strolls about, quietly.
+        public void Grope(float seconds)
+        {
+            if (Big || !Alive || pounceAt > 0 || Time.time < attackEnd) return;
+            lostUntil = Time.time + seconds;
+        }
+
+        float lostUntil = -9;
+
+        /// Wind and the like: speeds up to 'most', and no further.
+        public void Push(Vector3 v, float most = 2.6f)
+        {
+            if (Alive && pose != Pose.Down && knock.magnitude < most) knock = Vector3.ClampMagnitude(knock + v, most);
+        }
+
         public void Stick(float seconds)
         {
             if (!Big) stuckUntil = Mathf.Max(stuckUntil, Time.time + seconds);
@@ -109,6 +124,11 @@ namespace Street
                 Cry(now);
                 return true;
             }
+            if (now < lostUntil)
+            {
+                Cry(now, true);
+                return true;
+            }
             var cat = Decoy.Now;
             if (cat && !Golden && fuse <= 0 && (cat.transform.position - transform.position).sqrMagnitude < 19 * 19
                 && (p.transform.position - transform.position).sqrMagnitude > 1.2f)
@@ -121,7 +141,27 @@ namespace Street
 
         bool dancing;
 
-        void Cry(float now)
+        /// Arms up, arms down, bend to the left, bend to the right. Everybody at the same moment, or it does not count.
+        void Stretch()
+        {
+            float beat = Time.time / 1.1f, bar = Mathf.Repeat(beat / 4, 1);
+            float lift = 0.5f - 0.5f * Mathf.Cos(beat * Mathf.PI * 2), swing = Mathf.Sin(beat * Mathf.PI);
+            Vector3 f = transform.forward, r = transform.right;
+            var look = Quaternion.LookRotation(f);
+            bool bend = bar > 0.5f;
+            var body = bend ? Quaternion.AngleAxis(swing * 34, f) : Quaternion.AngleAxis(-10 * lift, r);
+            Twist(Spine, bend ? Quaternion.AngleAxis(swing * 17, f) : Quaternion.identity);
+            Twist(Chest, bend ? Quaternion.AngleAxis(swing * 17, f) : Quaternion.identity);
+            for (int i = 0; i < 2; i++)
+            {
+                int k = i == 0 ? LArm : RArm;
+                float s = i == 0 ? -1 : 1, up = bend ? s * swing > 0 ? -62 : 118 : Mathf.Lerp(-72, 84, lift);
+                for (int j = 0; j < 3; j++)
+                    if (bone[k + j]) bone[k + j].rotation = body * Quaternion.AngleAxis(s * up, f) * look * tpose[k + j];
+            }
+        }
+
+        void Cry(float now, bool calm = false)
         {
             if (now > nextRoam || (roam - transform.position).sqrMagnitude < 0.5f)
             {
@@ -131,13 +171,13 @@ namespace Street
                     : transform.position;
                 if (nav.isOnNavMesh) nav.SetDestination(roam);
             }
-            nav.speed = Limping ? 1.5f : 3.9f;
+            nav.speed = calm ? 0.8f : Limping ? 1.5f : 3.9f;
             nav.isStopped = now < stunned || Stuck;
             Shoved();
             float v = nav.velocity.magnitude;
             anim.SetFloat("Speed", v, 0.1f, Time.deltaTime);
             anim.SetFloat("Pace", v > 3 ? Mathf.Clamp(v / 4.8f, 0.6f, 1.2f) : Mathf.Clamp(v / 1.25f, 0.7f, 1.7f));
-            if ((Time.frameCount + role) % 5 == 0)
+            if (!calm && (Time.frameCount + role) % 5 == 0)
                 Fx.I.Glitter(headBone.position + transform.forward * 0.12f, new Color(0.55f, 0.85f, 1), 1, 1.8f);
             if (v < 2) return;
             foreach (var z in Game.I.Alive)

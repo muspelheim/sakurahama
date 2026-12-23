@@ -7,7 +7,7 @@ namespace Street
     /// gets up again, and once a leg is gone it crawls on its hands.
     public partial class Zombie
     {
-        enum Pose { Up, Down, Rise, Crawl }
+        enum Pose { Up, Down, Rise, Crawl, Ride }
         Pose pose = Pose.Up;
         /// Lies or crawls: hard to see over a crowd, easy to step on.
         public bool Low => pose == Pose.Down || pose == Pose.Crawl;
@@ -116,7 +116,7 @@ namespace Street
         /// After the animator: habits, limp, jerks, and what is left of the last pose.
         void Shape()
         {
-            if (!Alive || !anim) return;
+            if (!Alive || !anim || pose == Pose.Ride) return;
             float dt = Time.deltaTime;
             if (!Doomed) Settle(dt);
             if (pose == Pose.Down) return;
@@ -137,6 +137,7 @@ namespace Street
                 {
                     bool strike = Time.time < attackEnd;
                     stoop = strike ? 0 : lean * (kind == ZombieKind.Samurai ? 0.4f : 1);
+                    if (rider) stoop = -16;
                     roll = strike ? 0 : sway * Mathf.Sin(Time.time * 2.3f + tilt);
                     Twist(Head, Quaternion.AngleAxis(tilt * (strike ? 0.4f : 1), f));
                 }
@@ -159,7 +160,9 @@ namespace Street
                 Twist(Chest, q);
                 Twist(Head, Turn(nod) * Quaternion.AngleAxis(-stoop * 0.7f, r) * Quaternion.AngleAxis(-roll * 0.5f, f));
             }
+            if (dancing && !Big && pose == Pose.Up && !Striking) Stretch();
             Ease();
+            if (rider) rider.Saddle(dt);
         }
 
         /// Local rotation of a joint that is not bent at all.
@@ -211,6 +214,7 @@ namespace Street
         {
             if (!Alive || Doomed) return;
             float now = Time.time;
+            Unhitch(v);
             if (pose == Pose.Down)
             {
                 downFor = Mathf.Max(downFor, now - downAt + seconds * 0.6f);
@@ -504,7 +508,9 @@ namespace Street
             if (Special(p, to, dist, now)) busy = true;
             Bleed();
             if (!Alive) return;
-            if (now > nextPath && nav.isOnNavMesh)
+            bool mate = !busy && Hitch(now);
+            if (pose == Pose.Ride) return;
+            if (!mate && now > nextPath && nav.isOnNavMesh)
             {
                 nextPath = now + Mathf.Lerp(0.12f, 0.6f, dist / 30);
                 nav.SetDestination(Golden ? Escape(p) : Decoy.Now ? Decoy.Now.transform.position : p.transform.position);

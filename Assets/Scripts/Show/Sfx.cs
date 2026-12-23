@@ -10,7 +10,7 @@ namespace Street
         static System.Random rng = new System.Random(5);
         public static AudioClip Shot, Pump, Insert, Splat, Groan, Step, Bell, Chime, Hurt, Kill, Sea, Rumble, Pistol, Rifle, MagOut,
             Swing, Slice, Gush, Unsheathe, Clang, Jump, Land, Pick, Fit, Dash, Slow, Click, Boom, Crackle, Spit, Roar, Coin, Can, Taiko,
-            Ting, Meow, Saw, Whistle, Horn;
+            Ting, Meow, Saw, Whistle, Horn, Bark;
         static AudioSource[] pool;
         static int next;
 
@@ -189,6 +189,12 @@ namespace Street
                 float u = t / 0.55f, f = 620 + 420 * Mathf.Sin(Mathf.PI * Mathf.Min(1, u * 1.25f)) - 160 * u,
                     ph = Mathf.Repeat(t * f, 1) * 2 - 1;
                 return (Sin(f, t) * 0.35f + Low(ph, 0.25f) * 0.35f) * Mathf.Sin(Mathf.PI * u);
+            });
+            Bark = Make("Bark", 0.26f, t =>
+            {
+                float u = t / 0.26f, f = 430 + 330 * Mathf.Sin(Mathf.PI * Mathf.Min(1, u * 1.6f)) - 170 * u,
+                    ph = Mathf.Repeat(t * f, 1) * 2 - 1;
+                return (Low(ph, 0.45f) * 0.8f + Low2(N(), 0.3f) * 0.5f) * Mathf.Clamp01(t * 90) * Mathf.Pow(1 - u, 1.4f);
             });
             Saw = Make("Saw", 0.16f, t =>
             {

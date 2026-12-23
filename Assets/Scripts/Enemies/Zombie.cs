@@ -147,6 +147,11 @@ namespace Street
                 Creep(p, now);
                 return;
             }
+            if (pose == Pose.Ride)
+            {
+                Ride(p, now);
+                return;
+            }
             if (Fly(p, now)) return;
             if (Mood(p, now)) return;
             Vector3 to = p.transform.position - transform.position;
@@ -330,7 +335,7 @@ namespace Street
             }
             if (pose != Pose.Up)
             {
-                if (pose == Pose.Crawl)
+                if (pose == Pose.Crawl || pose == Pose.Ride)
                 {
                     stunned = Mathf.Max(stunned, Time.time + 0.3f);
                     attackAt = -1;
@@ -376,6 +381,7 @@ namespace Street
         {
             Alive = false;
             deadAt = Time.time;
+            Unhitch(b.dir * 2);
             Doom(false, 0);
             if (skirt) skirt.enabled = false;
             if (kind == ZombieKind.Bomber && fuse <= 0)

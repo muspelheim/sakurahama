@@ -108,6 +108,7 @@ namespace Street
         {
             Go(Phase.Play);
             Lock(true);
+            Company();
             Save.I.shifts++;
             Yen = Save.I.StartYen;
             Player.I.Toss.Found(0, 2 + Save.I.Rank);
@@ -115,6 +116,13 @@ namespace Street
             NextWave();
             hintAt = Time.time + 6;
             if (Save.I.Rank >= 5) cardsAt = Time.time + 1.5f;
+        }
+
+        /// Somebody walks along with her. At night the shop comes too.
+        public void Company()
+        {
+            Buddy.Call(festival);
+            vendors = FindObjectsByType<Vendor>(FindObjectsSortMode.None);
         }
 
         float hintAt = -1;
@@ -478,7 +486,13 @@ namespace Street
             var pos = cluster.position + new Vector3(o.x, 0, o.y);
             pos = Reachable(pos, me) ?? Reachable(cluster.position, me) ?? cluster.position;
             var z = Create(k, pos, me, Random.Range(0, prefabs.Length));
-            if (Wave >= 2 && k == ZombieKind.Walker && Random.value < 0.09f) z.Maim();
+            if (Wave >= 3 && k == ZombieKind.Walker && toSpawn > 0 && Random.value < 0.12f)
+            {
+                toSpawn--;
+                spawned++;
+                Zombie.Pair(z, Create(k, pos, me, Random.Range(0, prefabs.Length)));
+            }
+            else if (Wave >= 2 && k == ZombieKind.Walker && Random.value < 0.09f) z.Maim();
         }
 
         /// An alley to come from: not too close, not too far, rather behind her back.
@@ -530,6 +544,23 @@ namespace Street
                 z.Hurry();
                 into.Add(z);
             }
+        }
+
+        /// Somebody in particular, in a ring around her.
+        public void Summon(ZombieKind k, int n, float far, List<Zombie> into)
+        {
+            Vector3 me = Player.I.transform.position;
+            for (int i = 0; i < n; i++)
+                for (int t = 0; t < 14; t++)
+                {
+                    var o = Quaternion.Euler(0, Player.I.rig.yaw + (i - (n - 1) / 2f) * 50 + Random.Range(-30f, 30f) * t / 4,
+                        0) * Vector3.forward * Mathf.Lerp(far, far * 0.6f, t / 14f);
+                    if (!(Reachable(me + o, me) is Vector3 p)) continue;
+                    var z = Create(k, p, me, Random.Range(0, prefabs.Length));
+                    Fx.I.Dust(p, 1.4f, 10, new Color(0.9f, 0.88f, 0.95f));
+                    into.Add(z);
+                    break;
+                }
         }
 
         /// The golden employee starts within sight, or it would not be fair.

@@ -80,6 +80,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Street.Loot
   part: 0
   body: {fileID: 5613899606865667507}
+  carrier: {fileID: 0}
 --- !u!1 &6525831078601366030
 GameObject:
   m_ObjectHideFlags: 0

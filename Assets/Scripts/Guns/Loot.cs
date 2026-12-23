@@ -7,6 +7,8 @@ namespace Street
     {
         public PartKind part;
         public Transform body;
+        /// In somebody's mouth.
+        public Transform carrier;
         Vector3 vel;
         float floor, born;
         bool air, taken;
@@ -43,6 +45,11 @@ namespace Street
         void Update()
         {
             float dt = Time.deltaTime, t = Time.time;
+            if (carrier)
+            {
+                transform.position = carrier.position - Vector3.up * 0.34f;
+                return;
+            }
             Vector3 me = Player.I.transform.position;
             float d = Vector3.Distance(Vector3.ProjectOnPlane(me, Vector3.up), Vector3.ProjectOnPlane(transform.position, Vector3.up));
             if (air)

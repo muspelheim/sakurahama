@@ -190,7 +190,7 @@ namespace Street
             foreach (var c in Physics.OverlapSphere(o + f * reach * 0.6f + Vector3.down * 0.4f, reach * 0.5f,
                 1 << Layers.Ragdoll | 1 << Layers.Debris))
             {
-                Trap.Of(c)?.Hit(60, f);
+                Target.Tell(c, 60, f);
                 if (c.attachedRigidbody) c.attachedRigidbody.AddForce(f * 3 + Vector3.up * 2, ForceMode.Impulse);
             }
         }

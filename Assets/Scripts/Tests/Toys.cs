@@ -270,6 +270,7 @@ namespace Street
                 Game_("cards on the belt");
                 yield return Clean();
             }
+            yield return Visits(Do);
             log.WriteLine($"END toys {n}");
             Application.Quit();
         }

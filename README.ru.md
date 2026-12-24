@@ -19,8 +19,15 @@
 </p>
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Удар мечом, тунцы, экспресс и тайная техника" width="720"></a><br>
-  <a href="docs/demo.mp4"><b>▶ Полное демо со звуком, 54 секунды</b></a>
+  <img src="docs/demo.gif" alt="Удар мечом, тунцы, экспресс и тайная техника" width="720">
+</p>
+
+<p align="center"><b>▶ Полминуты со звуком</b></p>
+
+https://github.com/user-attachments/assets/4096ae1c-28d5-417d-9930-5a7aaa69237f
+
+<p align="center">
+  <a href="docs/demo.mp4?raw=true">Скачать полное демо: 55 секунд, 1080p, 44 МБ</a>
 </p>
 
 > [!WARNING]
@@ -180,7 +187,7 @@
 
 ## Сборка
 
-Нужны Windows, Unity 6000.3.12f1 и вход в Unity Hub, хватит бесплатной лицензии Personal. Скачать придётся около 280 МБ. Чтобы просто собрать игру, хватит ключа `-Only Build`.
+Нужны Windows, Unity 6000.3.12f1 и вход в Unity Hub, хватит бесплатной лицензии Personal. Скачать придётся около 320 МБ. Чтобы просто собрать игру, хватит ключа `-Only Build`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Tools\build.ps1

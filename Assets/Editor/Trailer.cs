@@ -13,6 +13,8 @@ namespace Street.EditorTools
     /// Cuts docs/demo.mp4 and docs/demo.gif out of what the bot filmed ("-film"), by the list in Tools/trailer.txt.
     ///   music <file> <bpm> <first beat, s> <start beat> <gain>
     ///   cut <folder> <first frame> <beats> [caption, "|" breaks the line]
+    ///     "!" after the frame holds it still; the encoder also needs a calm start, or the first seconds come out as mush
+    ///   short, the same as cut: Logs/demo-short.mp4, below the 10 MB that GitHub plays on the page
     ///   gif <folder> <first frame> <frames>
     public static class Trailer
     {
@@ -23,6 +25,7 @@ namespace Street.EditorTools
         {
             public string dir, text;
             public int from, count, at;
+            public bool still;
         }
 
         static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
@@ -32,17 +35,23 @@ namespace Street.EditorTools
             Directory.CreateDirectory(Out);
             var lines = File.ReadAllLines(List).Where(l => l.Trim() != "" && l[0] != '#').Select(l => l.Split(' ')).ToList();
             var m = lines.First(l => l[0] == "music");
-            float beat = 60 / F(m[2]), start = F(m[3]) + F(m[4]) * beat, beats = 0;
-            var cuts = new List<Cut>();
-            foreach (var l in lines.Where(l => l[0] == "cut"))
+            float beat = 60 / F(m[2]), start = F(m[3]) + F(m[4]) * beat;
+            void Cuts(string word, string to, int w, int h, uint rate)
             {
-                int at = Mathf.RoundToInt(beats * beat * Rate);
-                beats += F(l[3]);
-                cuts.Add(new Cut { dir = l[1], from = int.Parse(l[2]), at = at, count = Mathf.RoundToInt(beats * beat * Rate) - at,
-                    text = string.Join(" ", l.Skip(4)).Replace("|", "\n") });
+                float beats = 0;
+                var cuts = new List<Cut>();
+                foreach (var l in lines.Where(l => l[0] == word))
+                {
+                    int at = Mathf.RoundToInt(beats * beat * Rate);
+                    beats += F(l[3]);
+                    cuts.Add(new Cut { dir = l[1], from = int.Parse(l[2].TrimEnd('!')), still = l[2].EndsWith("!"), at = at, count = Mathf.RoundToInt(beats * beat * Rate) - at,
+                        text = string.Join(" ", l.Skip(4)).Replace("|", "\n") });
+                }
+                if (cuts.Count > 0) Film(cuts, Mix(cuts, m[1], start, F(m[5])), to, w, h, rate);
             }
-            var sound = Mix(cuts, m[1], start, F(m[5]));
-            Film(cuts, sound);
+            Directory.CreateDirectory("Logs");
+            Cuts("cut", Out + "/demo.mp4", W, H, 6200000);
+            Cuts("short", "Logs/demo-short.mp4", 1280, 720, 2120000);
             var g = lines.Where(l => l[0] == "gif").Select(l => (l[1], int.Parse(l[2]), int.Parse(l[3]))).ToList();
             if (g.Count > 0) Moving(g);
         }
@@ -53,7 +62,7 @@ namespace Street.EditorTools
         {
             int total = (cuts.Last().at + cuts.Last().count) * (Hz / Rate);
             var mix = new float[total * 2];
-            foreach (var c in cuts)
+            foreach (var c in cuts.Where(c => !c.still))
             {
                 float t0 = c.from / (float)Rate, len = c.count / (float)Rate;
                 foreach (var s in File.ReadAllLines(c.dir + "/sounds.txt").Select(l => l.Split('\t')))
@@ -147,9 +156,10 @@ namespace Street.EditorTools
 
         // ---- picture
 
-        static void Film(List<Cut> cuts, float[] sound)
+        static void Film(List<Cut> cuts, float[] sound, string to, int w, int h, uint rate)
         {
             var rt = new RenderTexture(W, H, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var final = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var cam = new GameObject("Trailer").AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
@@ -194,18 +204,19 @@ namespace Street.EditorTools
             o.effectColor = new Color(0.35f, 0, 0.16f, 0.9f);
             o.effectDistance = new Vector2(5, -5);
             var frame = new Texture2D(2, 2, TextureFormat.RGB24, false);
-            var page = new Texture2D(W, H, TextureFormat.RGBA32, false);
-            var v = new VideoTrackEncoderAttributes(new H264EncoderAttributes { gopSize = 60, numConsecutiveBFrames = 2,
-                profile = VideoEncodingProfile.H264High }) { frameRate = new MediaRational(Rate), width = W, height = H,
-                targetBitRate = 5500000 };
+            var page = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            // A key frame on every beat, so each shot starts clean.
+            var v = new VideoTrackEncoderAttributes(new H264EncoderAttributes { gopSize = 15, numConsecutiveBFrames = 0,
+                profile = VideoEncodingProfile.H264High }) { frameRate = new MediaRational(Rate), width = (uint)w, height = (uint)h,
+                targetBitRate = rate };
             var s = new AudioTrackAttributes { sampleRate = new MediaRational(Hz), channelCount = 2, language = "" };
             int per = Hz / Rate * 2;
-            using (var mp4 = new MediaEncoder(Out + "/demo.mp4", v, s))
+            using (var mp4 = new MediaEncoder(to, v, s))
             using (var part = new NativeArray<float>(per, Allocator.Persistent))
                 foreach (var c in cuts)
                     for (int i = 0; i < c.count; i++)
                     {
-                        string f = $"{c.dir}/f{c.from + i:D5}.jpg";
+                        string f = $"{c.dir}/f{c.from + (c.still ? 0 : i):D5}.jpg";
                         if (File.Exists(f)) frame.LoadImage(File.ReadAllBytes(f));
                         pic.texture = frame;
                         float t = i / (float)Rate, left = (c.count - i) / (float)Rate, end = c == cuts.Last() ? left / 1.2f : 1;
@@ -223,8 +234,9 @@ namespace Street.EditorTools
                         words.color = new Color(1, 1, 1, Mathf.Min(1, end));
                         Canvas.ForceUpdateCanvases();
                         cam.Render();
-                        RenderTexture.active = rt;
-                        page.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+                        Graphics.Blit(rt, final);
+                        RenderTexture.active = final;
+                        page.ReadPixels(new Rect(0, 0, w, h), 0, 0);
                         page.Apply();
                         RenderTexture.active = null;
                         if (!mp4.AddFrame(page)) throw new System.Exception("the encoder refused a frame");
@@ -232,13 +244,14 @@ namespace Street.EditorTools
                         mp4.AddSamples(part);
                         if (i == c.count / 2)
                         {
-                            Directory.CreateDirectory("Logs/Trailer");
-                            File.WriteAllBytes($"Logs/Trailer/{cuts.IndexOf(c):D2} {c.dir}.jpg", page.EncodeToJPG(85));
+                            string look = "Logs/Trailer " + Path.GetFileNameWithoutExtension(to);
+                            Directory.CreateDirectory(look);
+                            File.WriteAllBytes($"{look}/{cuts.IndexOf(c):D2} {c.dir}.jpg", page.EncodeToJPG(85));
                         }
                     }
             Object.DestroyImmediate(cv.gameObject);
             Object.DestroyImmediate(cam.gameObject);
-            Debug.Log($"trailer: {cuts.Last().at + cuts.Last().count} frames, {new FileInfo(Out + "/demo.mp4").Length / 1e6f:F1} MB");
+            Debug.Log($"trailer: {cuts.Last().at + cuts.Last().count} frames, {new FileInfo(to).Length / 1e6f:F1} MB");
         }
 
         // ---- a short moving picture for the page

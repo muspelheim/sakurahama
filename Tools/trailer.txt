@@ -8,12 +8,13 @@
 
 music Assets/Music/ninja.mp3 120.0022 0.30430838 0 0.62
 
-cut GA 5 6 SAKURAHAMA|<size=48>a zombie shooter that seriously thinks it is an anime</size>
-cut GA 488 4 One pistol, one heavy weapon
-cut GA 1308 6 <size=60>Secret technique: Tuesday Sale Slash</size>
+cut GC 2213! 4 SAKURAHAMA|<size=48>a zombie shooter that seriously thinks it is an anime</size>
 cut GD 158 4 Rooftops, ladders, zip lines
 cut GD 280 4
 cut GD 918 4 The express train is on schedule
+cut GA 5 4
+cut GA 478 4 One pistol, one heavy weapon
+cut GA 1308 6 <size=60>Secret technique: Tuesday Sale Slash</size>
 cut GC 3276 3 Slide under them
 cut GC 3405 3 Or bring a shopping cart
 cut GC 2160 4 Max out your swords…
@@ -33,6 +34,21 @@ cut GB 344 4 Endless night festival
 cut GB 5596 4
 cut GB 6610 4
 cut GB 2318 10 SAKURAHAMA|<size=50>free and open source, GPL-3</size>|<size=30>Music: Ninja Anthem EDM Beat by ISAo (airyluvs.com), OGA-BY 3.0</size>
+
+short GC 2213! 4 SAKURAHAMA|<size=48>a zombie shooter that seriously thinks it is an anime</size>
+short GD 158 4 Rooftops, ladders, zip lines
+short GD 918 4 The express train is on schedule
+short GA 478 4 One pistol, one heavy weapon
+short GA 1308 6 <size=60>Secret technique: Tuesday Sale Slash</size>
+short GC 3276 3 Slide under them
+short GC 3405 3 Or bring a shopping cart
+short GC 2160 4 Max out your swords…
+short GC 2360 4 …and get two frozen tuna
+short GC 5145 4 Bosses fight on the beat
+short GA 3636 4 Weather today: kaiju foot
+short GD 4534 4 Escort grandma. She hits back
+short GB 5596 4 Endless night festival
+short GB 2318 6 SAKURAHAMA|<size=50>free and open source, GPL-3</size>|<size=30>Music: Ninja Anthem EDM Beat by ISAo (airyluvs.com), OGA-BY 3.0</size>
 
 gif GA 500 36
 gif GC 2180 36

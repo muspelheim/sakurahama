@@ -20,8 +20,15 @@
 </p>
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Sword strike, the frozen tuna, the express train and a rage technique" width="720"></a><br>
-  <a href="docs/demo.mp4"><b>▶ Watch the full demo with sound, 54 seconds</b></a>
+  <img src="docs/demo.gif" alt="Sword strike, the frozen tuna, the express train and a rage technique" width="720">
+</p>
+
+<p align="center"><b>▶ Half a minute with sound</b></p>
+
+https://github.com/user-attachments/assets/4096ae1c-28d5-417d-9930-5a7aaa69237f
+
+<p align="center">
+  <a href="docs/demo.mp4?raw=true">Download the full demo: 55 seconds, 1080p, 44 MB</a>
 </p>
 
 > [!WARNING]
@@ -77,7 +84,7 @@ The story lines in the game are in Russian, the shouts are in Japanese, the shor
 
 ## Build it
 
-You need Windows and Unity 6000.3.12f1 with any licence, the free Personal one is enough. The download is about 280 MB.
+You need Windows and Unity 6000.3.12f1 with any licence, the free Personal one is enough. The download is about 320 MB.
 
 ```powershell
 git clone https://github.com/muspelheim/sakurahama.git

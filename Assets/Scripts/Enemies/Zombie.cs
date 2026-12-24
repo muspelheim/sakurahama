@@ -158,7 +158,7 @@ namespace Street
                 return;
             }
             if (Fly(p, now) || Travel(now)) return;
-            if (Mood(p, now)) return;
+            if (Mood(p, now) || Covet(p, now)) return;
             Vector3 to = p.transform.position - transform.position;
             float above = to.y;
             to.y = 0;
@@ -250,7 +250,7 @@ namespace Street
             }
         }
 
-        /// Only for the gallery: harder to kill.
+        /// Harder or easier to kill: a guest boss in the middle of a shift is not at full strength.
         public void Toughen(float k)
         {
             Hp *= k;
@@ -299,6 +299,7 @@ namespace Street
                 return;
             }
             Wound(b, i);
+            if (!b.echo) grudge = Time.time + 4;
             if (edge)
                 Gore.I.Slash(b.point, b.along, b.dir);
             else

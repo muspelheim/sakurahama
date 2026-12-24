@@ -39,7 +39,7 @@ namespace Street
     public class Manga
     {
         public static Manga I { get; private set; }
-        public enum Who { Mio, Zombie, Boss, Machine, Voice }
+        public enum Who { Mio, Zombie, Boss, Machine, Voice, Granny }
         static readonly Color White = new Color(1, 1, 1, 1), Pink = new Color(1, 0.62f, 0.76f), Gold = new Color(1, 0.90f, 0.42f);
         static readonly Vector2 Mid = new Vector2(0.5f, 0.5f);
         readonly Hud hud;
@@ -353,7 +353,7 @@ namespace Street
         public void Interlude(int wave, bool shops)
         {
             later.Clear();
-            later.Add((Clock.Field + 0.8f, Who.Voice, Lines.Next[(wave - 1) % Lines.Next.Length]));
+            if (!Game.I.ForkAhead) later.Add((Clock.Field + 0.8f, Who.Voice, Lines.Next[(wave - 1) % Lines.Next.Length]));
             if (wave == 1 && shops) later.Add((Clock.Field + 6, Who.Machine, "Свежая газировка! Принимаем иены, снятые с тел!"));
         }
 
@@ -429,6 +429,7 @@ namespace Street
                 Who.Zombie => new Color(0.74f, 0.96f, 0.62f),
                 Who.Boss => new Color(1, 0.45f, 0.36f),
                 Who.Machine => new Color(0.60f, 0.93f, 1),
+                Who.Granny => new Color(0.86f, 0.74f, 1),
                 _ => new Color(1, 0.96f, 0.80f)
             };
             caption.text = (who switch
@@ -437,11 +438,12 @@ namespace Street
                 Who.Zombie => "ЗОМБИ:  ",
                 Who.Boss => Role.Now.voice + ":  ",
                 Who.Machine => "АВТОМАТ:  ",
+                Who.Granny => "БАБУШКА УМЭ:  ",
                 _ => ""
             }) + text;
         }
 
-        static int Rank(Who w) => w switch { Who.Boss => 3, Who.Mio => 2, Who.Voice => 2, Who.Machine => 1, _ => 0 };
+        static int Rank(Who w) => w switch { Who.Boss => 3, Who.Mio => 2, Who.Voice => 2, Who.Granny => 2, Who.Machine => 1, _ => 0 };
 
         /// The first Tanaka, the first Sato, the first samurai: each gets a picture and a line about him.
         void Introduce()
@@ -586,6 +588,7 @@ namespace Street
             t = now - sayAt;
             Fade(caption, Busy && sayer != Who.Boss ? 0 : Mathf.Clamp01(Mathf.Min(t * 9, (sayFor - t) * 4)));
             t = now - noteAt;
+            note.rectTransform.anchoredPosition = new Vector2(0, -Mathf.Max(44, (Hud.I ? Hud.I.Top : 0) + 18));
             Fade(note, Mathf.Clamp01(Mathf.Min(t * 4, (5 - t) * 2)));
             t = now - invertAt;
             invert.enabled = t < 0.055f;

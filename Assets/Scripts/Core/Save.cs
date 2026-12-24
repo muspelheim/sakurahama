@@ -7,7 +7,7 @@ namespace Street
     /// Her work record book: the only thing that survives a shift. Plain JSON next to the player's log.
     [Serializable] public class Save
     {
-        public int shifts, kills, waves, bosses, wins, bestWave, bestKills, evolved;
+        public int shifts, kills, waves, bosses, wins, bestWave, bestKills, evolved, errands;
         public long yen;
 
         static Save now;
@@ -49,7 +49,7 @@ namespace Street
             catch (Exception e) { Debug.LogWarning("Work record book was not saved: " + e.Message); }
         }
 
-        // Experience: a zombie is a point, a wave ten, a boss fifty.
+        // Experience: a zombie is a point, a wave ten, an errand twenty-five, a boss fifty.
         static readonly (int from, string name)[] ranks =
         {
             (0, "СТАЖЁР"),
@@ -60,7 +60,7 @@ namespace Street
             (1500, "УПРАВЛЯЮЩАЯ"),
             (3000, "ЛЕГЕНДА РАЙОНА"),
         };
-        public int Points => kills + 10 * waves + 50 * bosses;
+        public int Points => kills + 10 * waves + 50 * bosses + 25 * errands;
         public int Rank
         {
             get

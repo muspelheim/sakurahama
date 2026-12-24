@@ -815,7 +815,7 @@ namespace Street
                 for (float x = -44; x <= 47; x += 5.2f)
                     foreach (float y in new[] { 0.2f, 1, 6.6f, 9.6f })
                         if (UnityEngine.AI.NavMesh.SamplePosition(new Vector3(x, y, z), out var h, y > 3 ? 1.2f : 0.6f, -1)
-                            && !starts.Exists(s => (s - h.position).sqrMagnitude < 4))
+                            && !starts.Exists(s => (s - h.position).sqrMagnitude < 4) && Town.Walk(h.position, Vector3.zero) >= 0)
                             starts.Add(h.position);
             foreach (var s in starts)
             {

@@ -836,6 +836,7 @@ namespace Street.EditorTools
                 Cart()
             };
             l.AddRange(Visitors());
+            l.AddRange(Errands());
             l.AddRange(Lords());
             return l;
         }

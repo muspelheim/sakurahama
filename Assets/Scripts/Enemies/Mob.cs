@@ -22,6 +22,7 @@ namespace Street
         {
             role = Random.value < Breed.straight ? 0 : Random.value < 0.5f ? -1 : 1;
             quick = Random.value < Breed.quick;
+            keen = Random.value < 0.72f;
             thrower = Random.value < Breed.thrower;
             climber = quick || Random.value < Breed.climber;
             nextBurst = Time.time + Random.Range(2f, 7f);

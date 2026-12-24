@@ -858,7 +858,7 @@ namespace Street
                 Perfect();
                 return;
             }
-            dmg *= Perks.Now.foeHurt;
+            dmg *= Perks.Now.foeHurt * Game.I.Mercy;
             Perks.Hurt(ref dmg, from);
             if (dmg <= 0) return;
             Vector3 away = Vector3.ProjectOnPlane(transform.position - from, Vector3.up).normalized;

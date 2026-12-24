@@ -27,6 +27,9 @@ namespace Street
         Text task, taskHint;
         Image taskBack, taskBar;
         RectTransform taskMark;
+        Text duty;
+        Image dutyBack, dutyBar;
+        RectTransform dutyMark;
         Text yen, next, soda, bossName, rageText, slow_, mapText;
         Image rageBack, rageBar, bossBack, bossBar, bossLag, tintSlow, mapBack;
         RectTransform sodaMark;
@@ -201,6 +204,13 @@ namespace Street
             taskBar = Img(root, null, new Color(1, 0.80f, 0.30f), tc, new Vector2(-210, -72), new Vector2(0, 7));
             taskBar.rectTransform.pivot = new Vector2(0, 0.5f);
             taskMark = Mark(out taskHint, "");
+            duty = Txt(root, 27, tc, new Vector2(0, -92), TextAnchor.UpperCenter);
+            duty.color = new Color(0.66f, 1, 0.86f);
+            dutyBack = Img(root, null, new Color(0.05f, 0, 0.02f, 0.6f), tc, new Vector2(0, -134), new Vector2(424, 12));
+            dutyBar = Img(root, null, Mint, tc, new Vector2(-210, -134), new Vector2(0, 7));
+            dutyBar.rectTransform.pivot = new Vector2(0, 0.5f);
+            dutyMark = Mark(out _, "");
+            dutyMark.sizeDelta = new Vector2(24, 24);
             bossName = Txt(root, 25, tc, new Vector2(0, -74), TextAnchor.UpperCenter);
             bossBack = Img(root, null, new Color(0.05f, 0, 0.02f, 0.7f), tc, new Vector2(0, -122), new Vector2(908, 20));
             bossLag = Img(root, null, new Color(1, 0.86f, 0.5f), tc, new Vector2(-450, -122), new Vector2(900, 12));
@@ -258,12 +268,30 @@ namespace Street
             if (taskBack.enabled != bar) taskBack.enabled = taskBar.enabled = bar;
             if (bar) taskBar.rectTransform.sizeDelta = new Vector2(420 * Mathf.Clamp01(tr.Share), 7);
             Follow(taskMark, what && tr.Where.HasValue, what && tr.Where.HasValue ? tr.Where.Value : Vector3.zero, p.rig.cam);
+            // The errand, or the way that was chosen: under the event if there is one, in its place if there is none.
+            string note = field && !Show.Busy ? g.Notice : "";
+            float y0 = what ? -92 : -30;
+            bool gauge = note != "" && g.NoticeShare >= 0;
+            Top = (what ? 80 : 0) + (note == "" ? 0 : gauge ? 84 : 66);
+            duty.text = note;
+            duty.rectTransform.anchoredPosition = new Vector2(0, y0);
+            if (dutyBack.enabled != gauge) dutyBack.enabled = dutyBar.enabled = gauge;
+            if (gauge)
+            {
+                dutyBack.rectTransform.anchoredPosition = new Vector2(0, y0 - 42);
+                dutyBar.rectTransform.anchoredPosition = new Vector2(-210, y0 - 42);
+                dutyBar.rectTransform.sizeDelta = new Vector2(420 * Mathf.Clamp01(g.NoticeShare), 7);
+                dutyBar.color = g.NoticeShare < 0.35f ? Red : Mint;
+            }
+            var beacon = field ? g.Beacon : null;
+            Follow(dutyMark, note != "" && beacon.HasValue, beacon ?? Vector3.zero, p.rig.cam, true);
             var b = g.Boss;
             bool on = field && b && b.Alive && b.Awake_ && !Show.Busy;
             if (bossBack.enabled != on)
             {
                 bossBack.enabled = bossBar.enabled = bossLag.enabled = on;
             }
+            if (on) Top = Mathf.Max(Top, 134);
             bossName.text = on ? Role.Of(b.Lord).jp + "    " + Role.Of(b.Lord).name : "";
             if (on)
             {
@@ -451,7 +479,7 @@ namespace Street
                 field = !title && !bag && !shop && g.State != Game.Phase.Cards;
             wave.text = g.Wave > 0 ? g.festival ? $"NIGHT {g.Wave}" : $"WAVE {g.Wave} / {g.waveSizes.Length}" : "";
             left.text = title ? "" : g.ExitOpen ? "GO TO THE SHRINE" : g.Left == 0 ? "NEXT WAVE SOON" : g.Boss && !g.Boss.Awake_
-                && g.Left < 4 ? "THE MANAGER WAITS AT THE SHRINE" : $"{g.Left} LEFT";
+                && g.Left < 4 ? "THE MANAGER WAITS AT THE SHRINE" : g.Job != null ? g.Job.Name : $"{g.Left} LEFT";
             Extras(g, p, field && g.State != Game.Phase.Won && g.State != Game.Phase.Lost, title, real);
             for (int i = 0; i < pips.Length; i++)
                 pips[i].color = g.festival ? Color.clear : i < g.Wave ? Mint : new Color(1, 1, 1, 0.3f);
@@ -595,7 +623,7 @@ namespace Street
                     bp = new Vector2(0, 392);
                     sp = new Vector2(0, -252);
                     ss = 21;
-                    s = "CHOOSE ONE HEAVY WEAPON AND CLICK        THE PISTOL ALWAYS COMES ALONG\n\nWASD  move     SPACE  jump     SHIFT  run     CTRL  dodge     C  crouch     LMB  shoot / slash     RMB  aim / guard     V  tanto     X  rage\nHIDE BEHIND CRATES, SHOOT THE LEGS     1  2  or  WHEEL  weapon     R  reload     E  fit a part / soda     TAB  weapons     F  turn to threat     M  music     ESC  pause";
+                    s = "CHOOSE ONE HEAVY WEAPON AND CLICK        THE PISTOL ALWAYS COMES ALONG\n\nWASD  move     SHIFT  run     SPACE  jump     CTRL  dodge     C  crouch, SHIFT + C  slide     LMB  shoot / slash     RMB  aim / guard     V  tanto, finisher\nG  rice grenade (hold, WHEEL  next kind)     T  grab and throw     E  ladder / wire / cart / part / soda     X  rage     1  2  WHEEL  weapon     R  reload\nTAB  weapons     F  turn to threat     N  next wave     M  music     ESC  pause\n\n" + Save.I.Line + (Save.I.Bonus != "" ? "\n" + Save.I.Bonus : "");
                     break;
                 case Game.Phase.Shop: break;
                 case Game.Phase.Bag: dark = 0.80f; break;
@@ -638,9 +666,18 @@ namespace Street
             return s;
         }
 
-        void Follow(RectTransform r, bool on, Vector3 at, Camera cam)
+        /// How far down the lines at the top of the screen reach.
+        public float Top { get; private set; }
+
+        /// 'edge': stays at the border of the picture when the thing is out of it.
+        void Follow(RectTransform r, bool on, Vector3 at, Camera cam, bool edge = false)
         {
             Vector3 v = cam.WorldToViewportPoint(at);
+            if (edge && on)
+            {
+                if (v.z < 0.5f) v = new Vector3(v.x > 0.5f ? 0.02f : 0.98f, 0.45f, 1);
+                v.x = Mathf.Clamp(v.x, 0.02f, 0.98f);
+            }
             on &= v.z > 0.5f && v.x > -0.05f && v.x < 1.05f;
             if (r.gameObject.activeSelf != on) r.gameObject.SetActive(on);
             if (on)

@@ -122,7 +122,10 @@ namespace Street
             Controls.aSlot = -1;
             Controls.aFire = Controls.aTurn = Controls.aReload = Controls.aSprint = false;
             Controls.aLook = Controls.aMove = Vector2.zero;
-            if (!target || !target.Alive || now > keepUntil)
+            // The errand comes first: too far from it, and the shooting has to wait.
+            bool late = g.Job != null && Vector3.Distance(g.Job.At, p.transform.position) > 8;
+            if (late) target = null;
+            if (!late && (!target || !target.Alive || now > keepUntil))
             {
                 target = null;
                 float bd = 24;
@@ -266,12 +269,12 @@ namespace Street
             {
                 shotAt = now + every;
                 snap = true;
-                log.WriteLine($"t={now:F1} wave={g.Wave} left={g.Left} kills={g.Kills} yen={g.Yen} rage={p.Fury.Value:F2} boss={(g.Boss ? g.Boss.Hp : 0):F0} kinds={string.Concat(g.Alive.Select(z => z.kind.ToString()[0]))} hp={p.Hp:F0} draw={DrawCost():F1} gun={p.gun.kind} {string.Join("", p.gun.level)} ammo={p.gun.Ammo} state={g.State} down={g.Alive.Count(z => z.Fallen)} crawl={g.Alive.Count(z => z.Crawling)} event={(Trouble.I ? Trouble.I.Now.ToString() : "")} pos={me} far={(g.Alive.Count > 0 && !target ? Vector3.Distance(g.Alive[0].Spot, me) : 0):F0} rigJumps={rigJumps} all={jumps}");
+                log.WriteLine($"t={now:F1} wave={g.Wave} left={g.Left} kills={g.Kills} yen={g.Yen} rage={p.Fury.Value:F2} boss={(g.Boss ? g.Boss.Hp : 0):F0} kinds={string.Concat(g.Alive.Select(z => z.kind.ToString()[0]))} hp={p.Hp:F0} draw={DrawCost():F1} gun={p.gun.kind} {string.Join("", p.gun.level)} ammo={p.gun.Ammo} state={g.State} down={g.Alive.Count(z => z.Fallen)} crawl={g.Alive.Count(z => z.Crawling)} event={(Trouble.I ? Trouble.I.Now.ToString() : "")} stage={g.Stage} job={g.Job?.Name} {g.Job?.Done:F2} {(g.Job != null ? g.Job.hp : 0):F0} pos={me} far={(g.Alive.Count > 0 && !target ? Vector3.Distance(g.Alive[0].Spot, me) : 0):F0} rigJumps={rigJumps} all={jumps}");
             }
             if (snap && Array.IndexOf(Environment.GetCommandLineArgs(), "-costs") > 0) log.WriteLine("  " + Costs());
             if (now > end || ((g.State == Game.Phase.Won || g.State == Game.Phase.Lost) && Time.unscaledTime > g.StateTime + 1))
             {
-                log.WriteLine($"END {g.State} t={now:F0} wave={g.Wave} kills={g.Kills} yen={g.Yen} dodges={dodges} perfect={perfects} rage strikes={furies} cans={cans} record={Game.BestWave}/{Game.BestKills} heals={heals} draw={DrawCost():F1}ms frames={frames} legs={Zombie.Legs} arms={Zombie.Arms} falls={Zombie.Falls} crawls={Zombie.Crawls} pounces={Zombie.Pounces} vaults={Zombie.Vaults} throws={Zombie.Throws} trips={Zombie.Trips} covers broken={Cover.Broken} of {Cover.All.Count} events={Trouble.Count} ({string.Join(",", Trouble.Log)}) tandems={Zombie.Tandems} buddy fetched={Buddy.Fetched} tripped={Buddy.Tripped} served={Buddy.Served} slides={slides} throws of rice={pins} grabs={grabs} rides={rides} finishers={finishes} ladders={Climber.Climbs} wires={Zip.Rides}/{Zip.Kicks} stomps={Player.Stomps} dead climbed={Zombie.Climbs} hopped={Zombie.Hops} plunged={Zombie.Plunges} kicked={Ladder.Kicked} train={Crossing.Hits} seen={string.Join("/", seen)} cards={Perks.Active.Count} camera with turning: {jumps} jumps over 1.5 cm, worst {maxPos * 100:F1} cm, {maxAng:F1} deg; rig alone: {rigJumps}, worst {maxRig * 100:F1} cm");
+                log.WriteLine($"END {g.State} t={now:F0} wave={g.Wave} kills={g.Kills} yen={g.Yen} dodges={dodges} perfect={perfects} rage strikes={furies} cans={cans} record={Game.BestWave}/{Game.BestKills} heals={heals} draw={DrawCost():F1}ms frames={frames} legs={Zombie.Legs} arms={Zombie.Arms} falls={Zombie.Falls} crawls={Zombie.Crawls} pounces={Zombie.Pounces} vaults={Zombie.Vaults} throws={Zombie.Throws} trips={Zombie.Trips} covers broken={Cover.Broken} of {Cover.All.Count} events={Trouble.Count} ({string.Join(",", Trouble.Log)}) tandems={Zombie.Tandems} buddy fetched={Buddy.Fetched} tripped={Buddy.Tripped} served={Buddy.Served} slides={slides} throws of rice={pins} grabs={grabs} rides={rides} finishers={finishes} ladders={Climber.Climbs} wires={Zip.Rides}/{Zip.Kicks} stomps={Player.Stomps} dead climbed={Zombie.Climbs} hopped={Zombie.Hops} plunged={Zombie.Plunges} kicked={Ladder.Kicked} train={Crossing.Hits} forks={Fork.Taken} errands={Errand.Won}+/{Errand.Lost}- seen={string.Join("/", seen)} cards={Perks.Active.Count} camera with turning: {jumps} jumps over 1.5 cm, worst {maxPos * 100:F1} cm, {maxAng:F1} deg; rig alone: {rigJumps}, worst {maxRig * 100:F1} cm");
                 enabled = false;
                 if (rounds-- > 0)
                 {
@@ -301,6 +304,15 @@ namespace Street
             seen.Add(Town.At(me));
             var p = Player.I;
             if (p.Wire || Stunt.Now) return stop;
+            if (g.Job != null) return Vector3.Distance(g.Job.At, me) > 4 ? g.Job.At : (Vector3?)null;
+            if (Fork.Up)
+            {
+                var signs = FindObjectsByType<Fork>(FindObjectsSortMode.None);
+                var s = signs[g.Kills % signs.Length];
+                if (Vector3.Distance(s.transform.position, me) < 1.4f && Handle.Best) Controls.aFit = true;
+                return s.transform.position;
+            }
+            if (g.Beacon.HasValue) return new Vector3(g.Beacon.Value.x, 0, g.Beacon.Value.z);
             bool aloft = me.y > 4;
             if (!aloft) aloftAt = now;
             if (aloft && now > aloftAt + 9)

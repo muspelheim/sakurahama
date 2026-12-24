@@ -221,6 +221,87 @@ namespace Street
                 log.WriteLine($"train hits {Crossing.Hits}, left {g.Alive.Count}");
                 yield return Clean();
             }
+            if (Do("models"))
+                foreach (var (m, h) in new[] { ("Sign market", 1.4f), ("Sign station", 1.4f), ("Mikoshi", 1.3f), ("Stand", 1.7f),
+                    ("Granny", 0.7f) })
+                {
+                    var o = Stock.Make(m, X(0, 0.1f, -20), Quaternion.Euler(0, 180, 0));
+                    foreach (float a in new[] { 180f, 215f, 270f, 20f })
+                        Eye($"{m} {a}", o.transform.position + Quaternion.Euler(0, a, 0) * Vector3.forward * h * 2.9f
+                            + Vector3.up * h * 1.2f, o.transform.position + Vector3.up * h * 0.95f, 40);
+                    UnityEngine.Object.DestroyImmediate(o);
+                }
+            if (Do("fork"))
+            {
+                Put(X(0.5f, 0.05f, -14), 0);
+                yield return Wait(0.3f);
+                Fork.Raise();
+                for (int k = 0; k < 8; k++)
+                {
+                    yield return Wait(k < 4 ? 0.12f : 0.5f);
+                    Game_($"fork {k}");
+                }
+                foreach (var s in UnityEngine.Object.FindObjectsByType<Fork>(FindObjectsSortMode.None))
+                    log.WriteLine($"sign {s.site} at {s.transform.position}, scale {s.transform.localScale}");
+                Fork.Choose(Site.Market);
+                for (int k = 0; k < 6; k++)
+                {
+                    yield return Wait(0.3f);
+                    Game_($"chosen {k}");
+                }
+                yield return Clean();
+            }
+            foreach (Errand.Kind e in Enum.GetValues(typeof(Errand.Kind)))
+            {
+                string s = e.ToString().ToLower();
+                if (!Do(s)) continue;
+                foreach (bool good in new[] { true, false })
+                {
+                    Put(X(0.5f, 0.05f, good ? -8 : 20), 180);
+                    yield return Wait(0.3f);
+                    g.Hire(Errand.Make(e));
+                    var job = g.Job;
+                    float until = Time.time + (good ? 100 : 26);
+                    int k = 0, wave = 0;
+                    while (g.Job == job && Time.time < until)
+                    {
+                        // She walks along; zombies keep coming.
+                        Vector3 b = job.At, side = Quaternion.Euler(0, 70, 0) * (job.bait.forward * 3.2f);
+                        if (good || k < 12)
+                        {
+                            if (NavMesh.SamplePosition(b + side, out var h, 2, Town.Ground)
+                                && (h.position - P.transform.position).magnitude > 1.2f)
+                            {
+                                P.Body.enabled = false;
+                                P.transform.position = Vector3.MoveTowards(P.transform.position, h.position + Vector3.up * 0.05f, 1.4f);
+                                P.Body.enabled = true;
+                            }
+                            var look = b + Vector3.up - P.rig.transform.position;
+                            P.rig.yaw = Mathf.LerpAngle(P.rig.yaw, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg, 0.3f);
+                        }
+                        if (k % 14 == 5 && g.Alive.Count < 8 || !good && k % 6 == 5 && g.Alive.Count < 14)
+                            for (int i = 0; i < 4; i++)
+                                if (Town.Spot(b, 5, 9, 0.3f) is Vector3 q)
+                                    g.Pose(wave++ % 5, q, wave % 5 == 4 ? ZombieKind.Runner : ZombieKind.Walker);
+                        if (!good) job.hp -= job.most * 0.02f;
+                        yield return Wait(0.35f);
+                        if (g.Job != job) break;
+                        if (k % 3 == 0)
+                            Game_($"{s} {(good ? "" : "bad ")}{k:D3}");
+                        else if (k % 3 == 1)
+                            Eye($"{s} {(good ? "" : "bad ")}{k:D3}s", b + Quaternion.Euler(0, 25, 0) * job.bait.forward * 3.9f
+                                + Vector3.up * 2.1f, b + Vector3.up, 46);
+                        k++;
+                    }
+                    log.WriteLine($"{s} {(g.Job == job ? "RUNNING" : job.won ? "WON" : "LOST")} after {k} looks, done {job.Done:F2}, hp {job.hp:F0} of {job.most:F0}, hers {P.Hp:F0}");
+                    for (int j = 0; j < 5; j++)
+                    {
+                        yield return Wait(0.4f);
+                        Game_($"{s} {(good ? "" : "bad ")}zz {j}");
+                    }
+                    yield return Clean();
+                }
+            }
             if (Do("ways")) Ways();
             log.WriteLine("END map " + n);
             Application.Quit();

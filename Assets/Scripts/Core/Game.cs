@@ -27,7 +27,7 @@ namespace Street
 
         public Phase State { get; private set; } = Phase.Title;
         public int Wave { get; private set; }
-        public int Left => toSpawn + alive.Count;
+        public int Left => Job != null ? Mathf.Max(1, toSpawn + alive.Count) : toSpawn + alive.Count;
         public int Kills { get; private set; }
         public int Yen { get; private set; }
         public bool ExitOpen { get; private set; }
@@ -35,7 +35,15 @@ namespace Street
         public IReadOnlyList<Zombie> Alive => alive;
         public Queue<Zombie> Corpses => corpses;
         /// How much of the wave is over.
-        public float Progress => size == 0 ? 0 : 1 - Left / (float)size;
+        public float Progress => Job != null ? Job.Done : size == 0 ? 0 : 1 - Left / (float)size;
+        /// What this wave is about, null = everybody has to go.
+        public Errand Job { get; private set; }
+        /// Where this wave is fought, and where the next one will be.
+        public Site Stage { get; private set; }
+        Site ahead;
+        /// After this wave there is a choice of the way.
+        public bool ForkAhead => festival ? Wave % 5 == 2 : Wave == 2;
+        bool ErrandWave => festival ? Wave % 5 == 4 : Wave == 4;
         public Zombie Boss { get; private set; }
         /// Seconds until the next wave, 0 while there is one.
         public float Break => Playing && Left == 0 && !ExitOpen && breakUntil > 0 && !Last ? Mathf.Max(0.01f, breakUntil - Time.time) : 0;
@@ -132,7 +140,7 @@ namespace Street
         static readonly string[] Hints = { "1  2   or   MOUSE WHEEL     change weapon",
             "CTRL     dodge: in the last moment it slows time",
             "C     crouch behind a cover: aiming brings you up",
-            "Shoot the legs: whoever has none, crawls", "Kills fill the rage bar     X     unleash it" };
+            "Shoot the legs: whoever has none, crawls", "G     hold and let go: a rice ball with a temper", "T     grab a crate, a cone, somebody's leg, and throw it", "E     ladders, wires, carts. The roofs are open today", "SHIFT + C     slide and shoot", "Kills fill the rage bar     X     unleash it" };
 
         /// For the test bot: one zombie on the spot, standing.
         public Zombie Pose(int i, Vector3 at, ZombieKind k)
@@ -228,6 +236,7 @@ namespace Street
             }
             Flow();
             Perks.Tick();
+            Work();
             if (cardsAt > 0 && Time.time > cardsAt && !Stunt.Now && !Player.I.Dead)
             {
                 cardsAt = 0;
@@ -285,12 +294,16 @@ namespace Street
                     {
                         for (int i = 0; i < 2; i++) DropPart(null);
                         cardsAt = Time.time + 2.2f;
+                        Thank();
                         Manga.I?.Interlude(Wave, vendors.Length > 0);
                     }
                 }
                 else if (Time.time > breakUntil || Resting && Controls.Next && cardsAt == 0 && breakUntil - Time.time < Rest - 1)
                 {
-                    if (!Last)
+                    // Nobody chose, or she sat on a roof the whole time: a coin does, and the walk begins.
+                    if (Fork.Up || ForkAhead && ahead == Site.Street)
+                        Fork.Choose(Random.value < 0.5f ? Site.Market : Site.Station);
+                    else if (!Last)
                         NextWave();
                     else
                     {
@@ -311,6 +324,116 @@ namespace Street
             }
         }
 
+        /// The errand, the fork in the road and the way there.
+        void Work()
+        {
+            if (Job != null)
+            {
+                Job.Step();
+                if (Job.over)
+                    Done();
+                else if (toSpawn < 3) toSpawn += 5;
+            }
+            if (!Resting || cardsAt > 0 || AutoTest.Gallery)
+            {
+                if (Job?.where != null)
+                    Trail(Job.where.Value);
+                else if (ExitOpen) Trail(exit.position);
+                return;
+            }
+            if (ForkAhead && ahead == Site.Street && !Fork.Up && Player.I.transform.position.y < 1.5f && Player.I.Grounded)
+                Fork.Raise();
+            if (ahead == Site.Street) return;
+            Trail(Town.Middle(ahead));
+            if (Town.At(Player.I.transform.position) == ahead) breakUntil = Mathf.Min(breakUntil, Time.time + 1.5f);
+        }
+
+        /// The way has been chosen: the wave waits until she gets there.
+        public void Head(Site s)
+        {
+            ahead = s;
+            breakUntil = Time.time + 45;
+            // Nobody goes to an arena hungry.
+            Player.I.Heal(60);
+            Hud.I?.Shout("駅弁！", Player.I.Chest + Vector3.up * 0.7f, 1.8f);
+        }
+
+        /// What the second line on the screen says: the errand, or the fork.
+        public string Notice => Job != null ? Job.line : !Resting
+            || cardsAt > 0 ? "" : Fork.Up ? "РАЗВИЛКА: выберите табличку" : ahead == Site.Market ? "НА РЫНОК: идите за искрами"
+            : ahead == Site.Station ? "НА СТАНЦИЮ: идите за искрами" : "";
+        public float NoticeShare => Job != null ? Job.share : -1;
+        public Vector3? Beacon => Job != null ? Job.where : Resting && ahead != Site.Street ? Town.Middle(ahead) + Vector3.up * 2
+            : (Vector3?)null;
+
+        void Done()
+        {
+            var j = Job;
+            Job = null;
+            Vector3 at = j.At;
+            j.Stop();
+            Save.I.errands += j.won ? 1 : 0;
+            if (!j.won)
+            {
+                toSpawn = Mathf.Min(toSpawn, 5);
+                size = Mathf.Max(1, Left);
+                return;
+            }
+            toSpawn = 0;
+            Pay(2500);
+            for (int i = 0; i < 3; i++) DropPart(at + Vector3.up);
+            Hud.I?.Toast("+ ¥ 2500     + 3 PARTS");
+            Slow(0.3f, 1.2f);
+            Manga.I?.Impact(false);
+            StartCoroutine(Quit(at));
+        }
+
+        /// The road she took pays when the wave is over.
+        void Thank()
+        {
+            var s = Stage;
+            Stage = Site.Street;
+            if (s == Site.Market)
+            {
+                for (int i = 0; i < 3; i++) DropPart(null);
+                for (int i = 0; i < 4; i++) Player.I.Toss.Found(i, 2);
+                Hud.I?.Toast("MARKET:  + 3 PARTS   + RICE BALLS");
+            }
+            else if (s == Site.Station)
+            {
+                Pay(3000);
+                extra++;
+                Hud.I?.Toast("STATION:  + ¥ 3000   + ONE MORE CARD");
+            }
+        }
+
+        int extra;
+        float trailAt;
+        UnityEngine.AI.NavMeshPath trail;
+
+        /// Sparks on the pavement: this way.
+        void Trail(Vector3 to)
+        {
+            if (Time.time < trailAt) return;
+            trailAt = Time.time + 0.45f;
+            Vector3 me = Player.I.transform.position;
+            if ((me - to).sqrMagnitude < 49) return;
+            trail ??= new UnityEngine.AI.NavMeshPath();
+            if (!UnityEngine.AI.NavMesh.SamplePosition(me, out var a, 2, -1)
+                || !UnityEngine.AI.NavMesh.SamplePosition(to, out var b, 4, Town.Ground)
+                || !UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, me.y > 2 ? -1 : Town.Ground, trail))
+                return;
+            var c = trail.corners;
+            float next = 2.2f, gone = 0;
+            for (int i = 1; i < c.Length && next < 13; i++)
+            {
+                float d = Vector3.Distance(c[i - 1], c[i]);
+                for (; next < gone + d && next < 13; next += 1.1f)
+                    Fx.I.Glitter(Vector3.Lerp(c[i - 1], c[i], (next - gone) / d) + Vector3.up * 0.12f, new Color(1, 0.86f, 0.4f), 1, 0.15f);
+                gone += d;
+            }
+        }
+
         float cardsAt;
         static float Rest => 30 * Perks.Now.rest;
 
@@ -321,6 +444,9 @@ namespace Street
             if (hand.Count == 0 || Hud.I == null || AutoTest.Gallery) return false;
             Halt(Phase.Cards);
             Hud.I.Draft.Open(hand);
+            if (extra-- > 0)
+                cardsAt = Time.time + 0.8f;
+            else extra = 0;
             return true;
         }
 
@@ -418,7 +544,9 @@ namespace Street
                     c.Restore();
                     fixedUp++;
                 }
-            Trouble.I.Plan(Wave, festival, BossWave);
+            Stage = ahead;
+            ahead = Site.Street;
+            Trouble.I.Plan(Wave, festival, BossWave || Stage != Site.Street || ErrandWave);
             if (fixedUp > 2) StartCoroutine(Repaired());
             nextSpawn = Time.time + 0.8f;
             if (Wave > 1)
@@ -438,12 +566,46 @@ namespace Street
             if (BossWave && !AutoTest.Gallery)
             {
                 Zombie.Casting = festival ? (Lord)(Wave / 5 % Role.Count) : Lord.Manager;
+                if (festival && Zombie.Casting == guest) Zombie.Casting = (Lord)(((int)guest + 1) % Role.Count);
                 Boss = Create(ZombieKind.Boss, new Vector3(0, 0, exit.position.z + 4.2f), Vector3.zero, Mathf.Min(2, prefabs.Length - 1));
                 toSpawn = Mathf.Min(toSpawn, 22);
                 size = toSpawn + 1;
                 if (festival) Boss.Wake();
             }
+            if (AutoTest.Gallery) return;
+            if (Stage != Site.Street) Host();
+            if (!ErrandWave) return;
+            Hire(Errand.Any());
+            toSpawn = 7;
         }
+
+        public void Hire(Errand e)
+        {
+            Job?.Stop();
+            Job = e;
+            e.Open();
+        }
+
+        Lord? guest;
+        /// A guest boss hits with less conviction than the owner of the house.
+        public float Mercy => Stage == Site.Street ? 1 : festival ? 0.85f : 0.7f;
+
+        /// Every square has somebody who thinks it is his.
+        void Host()
+        {
+            bool market = Stage == Site.Market;
+            Zombie.Casting = market ? Lord.Singer : Lord.Director;
+            guest = Zombie.Casting;
+            var at = UnityEngine.AI.NavMesh.SamplePosition(market ? new Vector3(-35.6f, 0.5f, 0) : new Vector3(37.6f, 0, 49.5f), out var h,
+                3, Town.Ground) ? h.position : Town.Middle(Stage);
+            Boss = Create(ZombieKind.Boss, at, Town.Middle(Stage), Mathf.Min(2, prefabs.Length - 1));
+            Boss.Toughen(festival ? 0.9f : 0.62f);
+            toSpawn = 5 + Wave;
+            size = toSpawn + 1;
+            Boss.Wake();
+        }
+
+        void OnDestroy() => Job?.Stop();
 
         IEnumerator Repaired()
         {
@@ -511,7 +673,9 @@ namespace Street
             {
                 float d = Vector3.Distance(s.position, me);
                 if (d < min) continue;
-                float v = Random.value + (d < 42 ? 0.6f : 0) + (Vector3.Dot(look, s.position - me) < 0 ? 0.25f : 0);
+                float v = Random.value + (d < 42 ? 0.6f : 0) + (Stage != Site.Street
+                    && (s.position - Town.Middle(Stage)).sqrMagnitude < 26 * 26 ? 1.2f : 0) + (Vector3.Dot(look, s.position - me) < 0
+                    ? 0.25f : 0);
                 if (v > score)
                 {
                     score = v;
@@ -720,7 +884,8 @@ namespace Street
             Perks.Killed(z, b);
             Hud.I?.Kill();
             int chain = Hud.I ? Hud.I.Chain : 1;
-            Yen += Mathf.RoundToInt((z.Breed.price + 10 * Mathf.Min(chain - 1, 20)) * Trouble.Deal * Perks.Now.yen);
+            int price = z.Big && Stage != Site.Street ? z.Breed.price / 4 : z.Breed.price;
+            Yen += Mathf.RoundToInt((price + 10 * Mathf.Min(chain - 1, 20)) * Trouble.Deal * Perks.Now.yen);
             Player.I.Fury.Add(0.055f + 0.004f * Mathf.Min(chain, 8) + (b.style == Style.Blade || b.style == Style.Knife ? 0.012f : 0));
             Manga.I?.Fallen(z, b, chain);
             Kills++;
@@ -738,22 +903,30 @@ namespace Street
         /// New faces are introduced properly, once.
         public bool Meet(ZombieKind k) => met.Add(k);
 
-        /// The boss is gone: the staff quits on the spot.
+        /// The boss is gone: the staff quits on the spot. After a guest only his fan club does, the shift goes on.
         public void Closing(Zombie boss)
         {
             Boss = null;
+            if (Stage != Site.Street)
+            {
+                Slow(0.3f, 1.4f);
+                Manga.I?.Impact(false);
+                Manga.I?.Say(Manga.Who.Boss, Role.Of(boss.Lord).bye, 1);
+                StartCoroutine(Quit(boss.Spot, 7));
+                return;
+            }
             toSpawn = 0;
             Slow(0.22f, 2.4f);
             Manga.I?.Closed();
             StartCoroutine(Quit(boss.Spot));
         }
 
-        IEnumerator Quit(Vector3 from)
+        IEnumerator Quit(Vector3 from, float within = 999)
         {
             yield return new WaitForSeconds(0.9f);
             foreach (var z in alive.OrderBy(q => (q.Spot - from).sqrMagnitude).ToList())
             {
-                if (!z || !z.Alive || z.Golden) continue;
+                if (!z || !z.Alive || z.Golden || (z.Spot - from).sqrMagnitude > within * within) continue;
                 Vector3 d = (z.transform.position - from).normalized;
                 z.Take(new Blow { damage = 9999, point = z.Core, dir = d, along = Vector3.right, range = 6,
                     part = z.bodies[1].GetComponent<Collider>(), style = Style.Bullet, hole = 0.02f, force = 20, fate = true });

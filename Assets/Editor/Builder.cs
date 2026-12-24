@@ -573,6 +573,7 @@ namespace Street.EditorTools
 
         [MenuItem("Street/3 Build Windows player")] public static void Build()
         {
+            FirstImport.Mend();
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { ScenePath, NightPath },
                 locationPathName = "Build/Sakurahama.exe", target = BuildTarget.StandaloneWindows64, options = BuildOptions.None });
             Debug.Log($"[Street] build {r.summary.result}, {r.summary.totalSize / 1048576} MB, errors {r.summary.totalErrors}");

@@ -269,9 +269,10 @@ namespace Street
             if (bar) taskBar.rectTransform.sizeDelta = new Vector2(420 * Mathf.Clamp01(tr.Share), 7);
             Follow(taskMark, what && tr.Where.HasValue, what && tr.Where.HasValue ? tr.Where.Value : Vector3.zero, p.rig.cam);
             // The errand, or the way that was chosen: under the event if there is one, in its place if there is none.
-            string note = field && !Show.Busy ? g.Notice : "";
+            string note = field && !Show.Busy ? g.Notice : title ? Save.I.Line + (Save.I.Bonus != "" ? "\n" + Save.I.Bonus : "") : "";
+            if (duty.fontSize != (title ? 21 : 27)) duty.fontSize = title ? 21 : 27;
             float y0 = what ? -92 : -30;
-            bool gauge = note != "" && g.NoticeShare >= 0;
+            bool gauge = note != "" && !title && g.NoticeShare >= 0;
             Top = (what ? 80 : 0) + (note == "" ? 0 : gauge ? 84 : 66);
             duty.text = note;
             duty.rectTransform.anchoredPosition = new Vector2(0, y0);
@@ -284,7 +285,7 @@ namespace Street
                 dutyBar.color = g.NoticeShare < 0.35f ? Red : Mint;
             }
             var beacon = field ? g.Beacon : null;
-            Follow(dutyMark, note != "" && beacon.HasValue, beacon ?? Vector3.zero, p.rig.cam, true);
+            Follow(dutyMark, field && note != "" && beacon.HasValue, beacon ?? Vector3.zero, p.rig.cam, true);
             var b = g.Boss;
             bool on = field && b && b.Alive && b.Awake_ && !Show.Busy;
             if (bossBack.enabled != on)
@@ -623,7 +624,7 @@ namespace Street
                     bp = new Vector2(0, 392);
                     sp = new Vector2(0, -252);
                     ss = 21;
-                    s = "CHOOSE ONE HEAVY WEAPON AND CLICK        THE PISTOL ALWAYS COMES ALONG\n\nWASD  move     SHIFT  run     SPACE  jump     CTRL  dodge     C  crouch, SHIFT + C  slide     LMB  shoot / slash     RMB  aim / guard     V  tanto, finisher\nG  rice grenade (hold, WHEEL  next kind)     T  grab and throw     E  ladder / wire / cart / part / soda     X  rage     1  2  WHEEL  weapon     R  reload\nTAB  weapons     F  turn to threat     N  next wave     M  music     ESC  pause\n\n" + Save.I.Line + (Save.I.Bonus != "" ? "\n" + Save.I.Bonus : "");
+                    s = "CHOOSE ONE HEAVY WEAPON AND CLICK        THE PISTOL ALWAYS COMES ALONG\n\nWASD  move     SHIFT  or  W W  run     SPACE  jump     CTRL  dodge     C  crouch, SHIFT + C  slide     LMB  shoot / slash     RMB  aim / guard     V  tanto, finisher\nG  rice grenade (hold, WHEEL  next kind)     T  grab and throw     E  ladder / wire / cart / part / soda     X  rage     1  2  WHEEL  weapon     R  reload\nTAB  weapons     F  turn to threat     N  next wave     M  music     ESC  pause";
                     break;
                 case Game.Phase.Shop: break;
                 case Game.Phase.Bag: dark = 0.80f; break;

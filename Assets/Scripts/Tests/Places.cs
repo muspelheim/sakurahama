@@ -41,6 +41,11 @@ namespace Street
         {
             var g = Game.I;
             yield return Wait(0.5f);
+            Game_("title");
+            Save.I.shifts = 9;
+            Save.I.kills = 1612;
+            yield return Wait(0.3f);
+            Game_("title, an old hand");
             g.Show(Game.Phase.Play);
             Trouble.I.enabled = false;
             string only = "";

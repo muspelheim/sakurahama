@@ -53,11 +53,33 @@ namespace Street
             || (G != null && G.rightTrigger.isPressed);
         public static bool Reload => Auto ? aReload : (K != null && K.rKey.wasPressedThisFrame)
             || (G != null && G.buttonWest.wasPressedThisFrame);
-        public static bool Sprint => Auto ? aSprint : (K != null && K.leftShiftKey.isPressed) || (G != null && G.leftStickButton.isPressed);
+        /// Space, whoever hears it first.
+        static bool Space => Spacebar.Mine ? Spacebar.Pressed : K != null && K.spaceKey.wasPressedThisFrame;
+
+        static float forwardAt = -9;
+        static int dashFrame = -1;
+        static bool dash;
+        /// W twice: she runs until it is let go, for hands that need Shift for something else.
+        static bool Dash
+        {
+            get
+            {
+                if (K == null || dashFrame == Time.frameCount) return dash;
+                dashFrame = Time.frameCount;
+                if (K.wKey.wasPressedThisFrame)
+                {
+                    dash = Time.unscaledTime - forwardAt < 0.3f;
+                    forwardAt = Time.unscaledTime;
+                }
+                else if (!K.wKey.isPressed) dash = false;
+                return dash;
+            }
+        }
+        public static bool Sprint => Auto ? aSprint : Dash || (K != null && K.leftShiftKey.isPressed)
+            || (G != null && G.leftStickButton.isPressed);
         public static bool Turn => Auto ? aTurn : (K != null && K.fKey.wasPressedThisFrame)
             || (G != null && G.rightStickButton.wasPressedThisFrame);
-        public static bool Jump => Auto ? aJump : (K != null && K.spaceKey.wasPressedThisFrame)
-            || (G != null && G.buttonSouth.wasPressedThisFrame);
+        public static bool Jump => Auto ? aJump : Space || (G != null && G.buttonSouth.wasPressedThisFrame);
         public static bool Melee => Auto ? aMelee : (K != null && K.vKey.wasPressedThisFrame)
             || (M != null && M.middleButton.wasPressedThisFrame) || (G != null && G.buttonEast.wasPressedThisFrame);
         public static bool Fit => Auto ? aFit : (K != null && K.eKey.wasPressedThisFrame)
@@ -87,7 +109,7 @@ namespace Street
         public static bool Pause => !Auto && ((K != null && K.escapeKey.wasPressedThisFrame)
             || (G != null && G.startButton.wasPressedThisFrame));
         public static bool Click => !Auto && M != null && M.leftButton.wasPressedThisFrame;
-        public static bool Enter => !Auto && ((K != null && (K.enterKey.wasPressedThisFrame || K.spaceKey.wasPressedThisFrame))
+        public static bool Enter => !Auto && ((Space || (K != null && K.enterKey.wasPressedThisFrame))
             || (G != null && G.buttonSouth.wasPressedThisFrame));
         public static bool Confirm => Click || Enter;
 

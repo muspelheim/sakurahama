@@ -119,7 +119,7 @@ namespace Street
             Transform body;
             readonly Transform[] leg = new Transform[4];
             Vector3 goal, bodyAt;
-            float all, done, phase, hopAt, hopY, shy, tilt;
+            float length, done, phase, hopAt, hopY, shy, tilt;
             bool aloft;
 
             protected override void Start()
@@ -135,7 +135,7 @@ namespace Street
                 bodyAt = body.localPosition;
                 for (int i = 0; i < 4; i++) leg[i] = bait.Find(new[] { "LegFL", "LegFR", "LegBL", "LegBR" }[i]);
                 nav = Walker(g, 2, 0.6f);
-                all = Mathf.Max(30, Town.Walk(from, goal, Town.Ground));
+                length = Mathf.Max(30, Town.Walk(from, goal, Town.Ground));
                 nav.SetDestination(goal);
                 hopAt = Time.time + 3;
                 Fx.I.Glitter(from + Vector3.up, new Color(1, 0.85f, 0.35f), 50, 4);
@@ -187,7 +187,7 @@ namespace Street
                 // She cannot stand inside it.
                 Vector3 off = Vector3.ProjectOnPlane(Me - At, Vector3.up);
                 if (off.magnitude < 0.95f && Mathf.Abs(Me.y - At.y) < 1.5f) P.Push(off.normalized * (30 * dt), 3);
-                done = Rest_(nav, goal, all);
+                done = Rest_(nav, goal, length);
                 share = Health;
                 where = far > 9 ? At + Vector3.up * 2.4f : goal + Vector3.up * 2.2f;
                 line = far > 11 ? "МИКОСИ СТЕСНЯЕТСЯ ИДТИ ОДИН: вернитесь к нему" : $"ДОНЕСТИ МИКОСИ: держитесь рядом   {done * 100:F0} %";
@@ -329,7 +329,7 @@ namespace Street
             Transform body, head;
             readonly Transform[] arm = new Transform[2], foot = new Transform[2];
             Vector3 goal;
-            float all, done, phase, chat, chatEnd, swingAt = -9, nextSwing, bored;
+            float length, done, phase, chat, chatEnd, swingAt = -9, nextSwing, bored;
             string name;
             bool gone;
             float goneAt;
@@ -356,7 +356,7 @@ namespace Street
                 foot[0] = bait.Find("FootL");
                 foot[1] = bait.Find("FootR");
                 nav = Walker(g, 1.5f, 0.3f);
-                all = Mathf.Max(25, Town.Walk(from, goal, Town.Ground));
+                length = Mathf.Max(25, Town.Walk(from, goal, Town.Ground));
                 nav.SetDestination(goal);
                 chat = Time.time + 9;
                 Fx.I.Dust(from, 0.8f, 10, new Color(1, 0.96f, 0.92f), 0.3f);
@@ -419,7 +419,7 @@ namespace Street
                     hp -= 5 * dt;
                 else if (far < 6 && !close) hp = Mathf.Min(most, hp + 3 * dt);
                 Shuffle(now, dt, talks);
-                done = Rest_(nav, goal, all);
+                done = Rest_(nav, goal, length);
                 share = Health;
                 where = far > 9 ? At + Vector3.up * 1.7f : goal + Vector3.up * 2;
                 line = far > 14 ? "БАБУШКА СКУЧАЕТ: терпение кончается" : $"ПРОВОДИТЬ БАБУШКУ {name}   {done * 100:F0} %";

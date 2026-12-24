@@ -356,7 +356,9 @@ namespace Street
             var prey = Prey();
             bool rest = Game.I.Resting;
             float want = rest ? 1.5f : 3;
-            if (Far > want + (nav.speed > 0 ? 0 : 1.2f))
+            if (!rest && InTheWay(now))
+                Go(aside, 5.6f);
+            else if (Far > want + (nav.speed > 0 ? 0 : 1.2f))
                 Go(Her - (Her - transform.position).normalized * want * 0.8f, Mathf.Clamp(Far * 1.5f, 1.6f, 6.4f));
             else
             {
@@ -407,6 +409,30 @@ namespace Street
             float throwing = Mathf.Clamp01(1 - (now - cast) * 3);
             body.localRotation = Quaternion.Euler(-10 * throwing + 4 * k, 0, Mathf.Sin(phase) * 9 * k);
             armR.localRotation = Quaternion.Euler(-150 * Mathf.Sin(Mathf.PI * Mathf.Clamp01((now - cast) * 2.5f)), 0, 0);
+        }
+
+        Vector3 aside;
+        float asideAt = -9;
+
+        /// A machine two metres tall must not stand in front of the gun, nor in front of the camera. It steps aside, or goes behind her.
+        bool InTheWay(float now)
+        {
+            Vector3 f = Vector3.ProjectOnPlane(P.rig.Forward, Vector3.up).normalized, right = Vector3.Cross(Vector3.up, f);
+            Vector3 d = transform.position - P.rig.cam.transform.position;
+            float along = Vector3.Dot(d, f), side = Vector3.Dot(d, right);
+            if (along < -0.6f || along > 9 || Mathf.Abs(side) > 1.5f + 0.12f * along) return now < asideAt + 0.8f;
+            if (now < asideAt + 0.5f) return true;
+            asideAt = now;
+            aside = Her - f * 5.2f;
+            foreach (float s in new[] { Mathf.Sign(side), -Mathf.Sign(side) })
+            {
+                Vector3 to = Her + right * (s * 3) + f * 0.4f;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(to, out var h, 0.6f, Town.Ground)
+                    || Mathf.Abs(Vector3.Dot(h.position - P.rig.cam.transform.position, right)) < 2.1f) continue;
+                aside = h.position;
+                break;
+            }
+            return true;
         }
 
         Zombie Prey()

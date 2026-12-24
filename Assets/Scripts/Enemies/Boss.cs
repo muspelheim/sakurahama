@@ -129,7 +129,7 @@ namespace Street
                         }
                         else if (hurl) Throw_();
                     }
-                    else if (now > nextLeap && !Limping && dist > 5 && dist < 17
+                    else if (now > nextLeap - (Aloft(p) ? 4 : 0) && !Limping && (dist > 5 || Aloft(p)) && dist < 17
                         && UnityEngine.AI.NavMesh.SamplePosition(p.transform.position, out var h, 1.5f, -1))
                     {
                         Begin(Move.Leap, LeapWind + LeapFly + 0.9f);
@@ -482,6 +482,9 @@ namespace Street
         }
 
         /// The street jumps, and a ring runs outwards: hop over it, or let a cover break it.
+        /// She is on another floor: the only way there is a leap.
+        bool Aloft(Player p) => Mathf.Abs(p.transform.position.y - transform.position.y) > 2.5f;
+
         void Shock(Vector3 at)
         {
             Sfx.Play(Sfx.Boom, at, 1, 0.85f);

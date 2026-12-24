@@ -31,11 +31,8 @@ namespace Street
             All.RemoveAll(t => !t);
             for (int tries = 0; All.Count < want && tries < 60; tries++)
             {
-                var at = new Vector3(Random.Range(-4.6f, 4.6f), 0, Random.Range(-44f, 44f));
-                if (!NavMesh.SamplePosition(at, out var h, 1, NavMesh.AllAreas)) continue;
-                at = h.position;
-                if ((at - Player.I.transform.position).sqrMagnitude < 36 || All.Exists(t => (t.transform.position - at).sqrMagnitude < 64)
-                    || Physics.CheckSphere(at + Vector3.up * 0.6f, 0.45f, Layers.World))
+                if (!(Town.Spot(Player.I.transform.position, 7, 38, 0.45f, 1) is Vector3 at)
+                    || All.Exists(t => (t.transform.position - at).sqrMagnitude < 64))
                     continue;
                 Put((What)Random.Range(0, 3), at);
             }

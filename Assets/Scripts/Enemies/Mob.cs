@@ -84,8 +84,8 @@ namespace Street
         {
             Vector3 her = p.transform.position;
             if (Golden) return Escape(p);
-            if (dist < 0.1f) return her;
-            Vector3 from = -to / dist, want;
+            if (dist < 0.1f || to == Vector3.zero) return her;
+            Vector3 from = -to.normalized, want;
             // Straight at the thing she hides behind: over it is shorter than around it.
             if (dist > 1.4f && dist < 13 && !Limping && kind != ZombieKind.Bomber && kind != ZombieKind.Spitter && (climber || dist < 4)
                 && Physics.Linecast(transform.position + Vector3.up * 0.4f, her + Vector3.up * 0.4f, out var wall,
@@ -216,6 +216,12 @@ namespace Street
                 else if (Hud.I) Hud.I.Shout("ガブッ！", p.Chest + Vector3.up * 0.2f, 1.3f);
             }
             if (u < 1) return true;
+            if (tumbling)
+            {
+                tumbling = false;
+                Fall(Vector3.zero, 0.9f);
+                return true;
+            }
             flying = false;
             attackAt = -1;
             transform.position = flyTo;
@@ -227,11 +233,12 @@ namespace Street
                 Fall(flyVel * 0.55f + Vector3.up * 0.5f, 1.0f);
                 if (Hud.I) Hud.I.Shout("ズザーッ！", flyTo + Vector3.up * 0.5f, 1.2f);
             }
-            else if (!pouncing && !quick && Random.value < 0.4f)
+            else if (!pouncing && !quick && !neat && Random.value < 0.4f)
             {
                 Fall(flyVel * 0.8f + Vector3.up * 0.4f, 0.7f);
                 if (Hud.I) Hud.I.Shout("ドテッ！", flyTo + Vector3.up * 0.5f, 1.1f);
             }
+            neat = false;
             return true;
         }
 

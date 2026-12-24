@@ -5,7 +5,7 @@ using static Street.EditorTools.Kit;
 namespace Street.EditorTools
 {
     /// Builds the whole shopping street: x = across, z = along. Harbour at +z, shrine at -z.
-    public class StreetMaker
+    public partial class StreetMaker
     {
         public const float Road = 3.6f, Front = 6.3f, Curb = 0.12f;
         public readonly List<Transform> spawns = new List<Transform>();
@@ -45,6 +45,7 @@ namespace Street.EditorTools
             Harbour();
             Shrine();
             Backdrop();
+            Quarter();
         }
 
         void Solid(Vector3 c, Vector3 s, float yaw = 0)
@@ -79,7 +80,6 @@ namespace Street.EditorTools
         {
             var k = new Kit();
             k.Quad(asphalt, V(0, 0, 0), Vector3.up, Vector3.forward, Road * 2, 126);
-            Solid(V(0, -0.5f, 0), V(60, 1, 150));
             foreach (int s in new[] { -1, 1 })
             {
                 k.Box(paving, V(s * (Road + 2.2f), Curb / 2, 0), V(4.4f, Curb, 116));
@@ -136,7 +136,10 @@ namespace Street.EditorTools
                     int floors = made % 4 == 1 ? 3 : 2;
                     Shop(k, w, ord[made], floors, made + (side > 0 ? 0 : 50));
                     k.Emit($"Shop {(side > 0 ? "R" : "L")}{made:D2}", root);
-                    Block(V(side * (Front + 3.5f), 5, z + w / 2), V(7, 10, w));
+                    var h = new House { side = side, no = made, floors = floors, z0 = z, z1 = z + w, top = 3.2f + 2.75f * (floors - 1),
+                        flat = ord[made] % 3 == 0 };
+                    houses.Add(h);
+                    Shell(h);
                     z += w;
                     made++;
                     if (made % 3 == 0 && z < 44)
@@ -147,10 +150,6 @@ namespace Street.EditorTools
                     else z += 0.06f;
                 }
             }
-            foreach (int s in new[] { -1, 1 })
-            {
-                Block(V(s * (Front + 7), 5, 0), V(1, 10, 130));
-            }
         }
 
         void Alley(int side, float z)
@@ -158,8 +157,8 @@ namespace Street.EditorTools
             var k = new Kit();
             float x = side * (Front + 4);
             k.Quad(asphalt, V(side * (Front + 3.5f), Curb + 0.002f, z + 1.3f), Vector3.up, Vector3.forward, 7, 2.6f);
-            k.Box(wood, V(side * (Front + 6.4f), 1.1f, z + 1.3f), V(0.1f, 2.2f, 2.6f));
-            k.Clump(leaves, V(side * (Front + 6.8f), 2.9f, z + 1.3f), V(0.9f, 1.3f, 1.5f), 46, 1.1f, V(x, 2, z), g);
+            alleys.Add((side, z));
+            new Kit().Clump(leaves, V(side * (Front + 6.8f), 2.9f, z + 1.3f), V(0.9f, 1.3f, 1.5f), 46, 1.1f, V(x, 2, z), g);
             k.Tube(paint, V(side * (Front + 0.4f), 0, z + 0.25f), V(side * (Front + 0.4f), 5.5f, z + 0.25f), 0.05f, 0.05f, 8, Steel);
             k.Box(paint, V(side * (Front + 1.4f), 0.5f, z + 0.35f), V(0.7f, 0.75f, 0.45f), C(0x4C7F8F));
             k.Emit($"Alley {side}{z:F0}", root);
@@ -821,7 +820,6 @@ namespace Street.EditorTools
             foreach (float y in new[] { 0.35f, 0.7f, 1.08f }) k.Box(paint, V(0, y, 71), V(57, 0.06f, 0.06f), C(0x2E4A60));
             k.Box(paint, V(0, -1.6f, 72), V(60, 3.1f, 0.6f), C(0xB9BDBD));
             k.Emit("Harbour", root);
-            Solid(V(0, 2, 61.4f), V(30, 6, 0.5f));
             foreach (int s in new[] { -1, 1 }) Spawn(V(s * 10.5f, 0, 57.4f));   // round the corner, out of sight
 
             var sea = new GameObject("Sea");
@@ -982,7 +980,6 @@ namespace Street.EditorTools
                     V(x, ty - 6, z), g);
             }
             k.Emit("Shrine", root);
-            Solid(V(0, 2, -60.4f), V(30, 6, 0.5f));
             foreach (int s in new[] { -1, 1 }) Spawn(V(s * 10.5f, 0, -57));
         }
 
@@ -992,7 +989,9 @@ namespace Street.EditorTools
             foreach (int s in new[] { -1, 1 })
                 for (float z = -56; z < 58; z += F(10, 14))
                 {
-                    float w = F(8, 12), h = F(9, 17), x = s * F(19, 25);
+                    float w = F(8, 12), h = F(9, 17), x = s * F(23.5f, 27);
+                    if (s < 0 && Mathf.Abs(z) < 25) x -= 29;
+                    if (s > 0 && z > 24) x += 28;
                     var c = Color.Lerp(C(0xDDE3E6), C(new[] { 0xC9B8A4, 0xA9BECB, 0xD8C7B0 }[N(3)]), 0.7f);
                     k.Box(plaster, V(x, h / 2, z), V(8, h, w), c);
                     for (float y = 5.5f; y < h - 1; y += 2.7f)
@@ -1000,7 +999,6 @@ namespace Street.EditorTools
                             k.Quad(Mats.Toon("Window" + N(2), "window" + N(2), null, 0, 0, 0.3f), V(x - s * 4.03f, y, z + q),
                                 V(-s, 0, 0), Vector3.up, 1.3f, 1.3f);
                     k.Box(paint, V(x, h + 0.2f, z), V(8.3f, 0.4f, w + 0.3f), Color.Lerp(c, Dark, 0.3f));
-                    k.Clump(leaves, V(s * 15.6f, F(4.5f, 7.5f), z), V(2, 2.2f, 4), 46, 2.4f, V(s * 16, 2, z), g);
                 }
             k.Emit("Backdrop", root);
         }

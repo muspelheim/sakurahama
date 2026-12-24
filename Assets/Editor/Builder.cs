@@ -162,6 +162,7 @@ namespace Street.EditorTools
             ns.overrideVoxelSize = true;
             ns.voxelSize = 0.1f;
             ns.BuildNavMesh();
+            mk.Link();
             AssetDatabase.DeleteAsset("Assets/Scenes/NavMesh.asset");
             AssetDatabase.CreateAsset(ns.navMeshData, "Assets/Scenes/NavMesh.asset");
             var junk = Barricades.Make();
@@ -275,6 +276,7 @@ namespace Street.EditorTools
             ns.RemoveData();
             ns.navMeshData = null;
             ns.BuildNavMesh();
+            mk.Link();
             AssetDatabase.DeleteAsset("Assets/Scenes/NavMesh Festival.asset");
             AssetDatabase.CreateAsset(ns.navMeshData, "Assets/Scenes/NavMesh Festival.asset");
             Barricades.Place(true);

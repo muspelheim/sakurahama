@@ -28,6 +28,9 @@ namespace Street
         public Vector3 Chest => (right.up.position + left.up.position) / 2;
         internal float ModelYaw => modelYaw;
         public CharacterController Body => cc;
+        public Climber Climb { get; private set; }
+        /// The rope she hangs on.
+        public Zip Wire { get; set; }
         public Transform Hips { get; private set; }
         public Aura Glow { get; private set; }
         public Fury Fury { get; private set; }
@@ -108,6 +111,7 @@ namespace Street
             Finish = gameObject.AddComponent<Finisher>();
             Glow = gameObject.AddComponent<Aura>();
             Toss = gameObject.AddComponent<Toss>();
+            Climb = gameObject.AddComponent<Climber>();
             right = Bind(true);
             left = Bind(false);
             modelYaw = transform.eulerAngles.y;
@@ -353,15 +357,16 @@ namespace Street
                     jumpAsk = now;
                     low = false;
                     if (Cart.Ridden) Cart.Ridden.Off();
+                    if (Wire) LetGo(4.2f);
                     slideAt = -9;
                 }
                 if (Controls.Sprint && mv.y > 0.3f) low = false;
-                if (Controls.Dodge && Age > dashAt + 0.55f * Perks.Now.dodge && air < 0.25f)
+                if (Controls.Dodge && Age > dashAt + 0.55f * Perks.Now.dodge && air < 0.25f && !Wire)
                 {
                     if (Cart.Ridden) Cart.Ridden.Off();
                     Dash(mv);
                 }
-                if (Controls.Melee && !Cart.Ridden)
+                if (Controls.Melee && !Cart.Ridden && !Wire)
                 {
                     var victim = Finish.Victim();
                     if (victim && Finish.Begin(victim)) return;
@@ -375,7 +380,11 @@ namespace Street
                 }
                 else if (!Fitting) gun.Tick(free && Controls.Fire, free && Controls.FireHeld, free && Controls.Reload);
             }
-            else Aiming = false;
+            else
+            {
+                Aiming = false;
+                Wire = null;
+            }
             if (wish)
             {
                 draw = Mathf.MoveTowards(draw, 0, dt * 7);
@@ -430,6 +439,7 @@ namespace Street
             if (Grounded)
             {
                 if (vy < -5) Sfx.Play(Sfx.Land, transform.position, 0.45f, 1);
+                if (vy < -9.5f && live) Stomp(-vy);
                 vy = -2;
             }
             if (live && !Snared && now - jumpAsk < 0.13f && air < 0.1f && now > jumpedAt + 0.3f)
@@ -466,9 +476,14 @@ namespace Street
                 vel = cart.Drive(mv, dt);
                 shove = lunge = Vector3.zero;
             }
-            vy -= Gravity * Perks.Now.gravity * dt;
-            var hit = cc.Move((vel + shove + lunge + gale + Vector3.up * vy) * dt);
-            if ((hit & CollisionFlags.Above) != 0 && vy > 0) vy = 0;
+            if (Wire)
+                Dangle(dt);
+            else
+            {
+                vy -= Gravity * Perks.Now.gravity * dt;
+                var hit = cc.Move((vel + shove + lunge + gale + Vector3.up * vy) * dt);
+                if ((hit & CollisionFlags.Above) != 0 && vy > 0) vy = 0;
+            }
 
             float speed = vel.magnitude, face = rig.yaw;
             if (speed > 0.3f)
@@ -527,6 +542,67 @@ namespace Street
             if (live && Hp < maxHp * 0.35f && now > LastHurt + 6) Hp = Mathf.Min(maxHp * 0.35f, Hp + 4 * dt);
             blood = Mathf.MoveTowards(blood, 0, dt * 0.006f);
             if (Mathf.Abs(blood - shownBlood) > 0.02f) Stain();
+        }
+
+        /// Down the rope: the trolley leads, she follows with a swing.
+        void Dangle(float dt)
+        {
+            if (dt <= 0) return;
+            if (!(Wire.Advance(dt) is Vector3 feet))
+            {
+                LetGo(1.5f);
+                return;
+            }
+            Vector3 was = transform.position, now = Vector3.Lerp(was, feet, 1 - Mathf.Exp(-16 * dt));
+            cc.enabled = false;
+            transform.position = now;
+            cc.enabled = true;
+            vel = Vector3.ProjectOnPlane(now - was, Vector3.up) / dt;
+            shove = lunge = gale = Vector3.zero;
+            vy = 0;
+            air = 0.3f;
+            Grounded = false;
+        }
+
+        public void LetGo(float lift)
+        {
+            if (!Wire) return;
+            vel = Vector3.ProjectOnPlane(Wire.Way, Vector3.up).normalized * 7;
+            vy = lift;
+            jumpAsk = -9;
+            Wire = null;
+            Sfx.Play(Sfx.Jump, transform.position, 0.4f, 1.1f);
+        }
+
+        public static int Stomps;
+
+        /// Down from a roof: whoever stands there breaks the fall.
+        void Stomp(float speed)
+        {
+            Vector3 me = transform.position;
+            float r = Mathf.Lerp(1.7f, 2.8f, (speed - 9.5f) / 6);
+            int n = 0;
+            for (int i = Game.I.Alive.Count - 1; i >= 0; i--)
+            {
+                if (i >= Game.I.Alive.Count) continue;
+                var z = Game.I.Alive[i];
+                Vector3 d = z.Spot - me;
+                if (Mathf.Abs(d.y) > 1.3f || Vector3.ProjectOnPlane(d, Vector3.up).magnitude > r + z.Girth) continue;
+                n++;
+                Vector3 off = Vector3.ProjectOnPlane(d, Vector3.up).normalized;
+                Perks.Echo(z, (z.Big ? 160 : 45) + speed * 5, me + Vector3.up * 0.2f, Style.Shot, 50);
+                if (z.Alive && !z.Big) z.Fall(off * 5 + Vector3.up * 4.5f, 1.5f);
+            }
+            Fx.I.Ring(me, 0.3f, r + 0.4f, 0.32f, new Color(1, 0.93f, 0.8f));
+            Fx.I.Dust(me, r, 14, new Color(0.95f, 0.92f, 0.88f), 0.4f);
+            Loose.Push(me, r, Vector3.up * 3, 4);
+            rig.Shake(n > 0 ? 0.35f : 0.12f);
+            Sfx.Play(Sfx.Land, me, 1, 0.6f);
+            if (n == 0) return;
+            Stomps += n;
+            Sfx.Play(Sfx.Splat, me, 0.9f, 0.7f);
+            Fury.Add(0.05f * n);
+            Hud.I?.Shout(n > 2 ? "メテオ着地！！" : "ドスン！！", me + Vector3.up * 1.6f, 2);
         }
 
         // Slide: out of a run, feet first, under the arms and through the legs of whoever stands there. The gun keeps firing.
@@ -661,6 +737,13 @@ namespace Street
                 melee.Hold(ready, Aiming, draw);
             else HoldGun(pistol);
             if (Cart.Ridden && !Toss.Busy && gun.LeftHandAway <= 0) Steer();
+            if (Wire)
+            {
+                left.fist = true;
+                Vector3 w = Vector3.ProjectOnPlane(Wire.Way, Vector3.up).normalized;
+                Solve(left, Wire.Grip - Vector3.Cross(Vector3.up, w) * 0.05f, (Vector3.up + w * 0.35f).normalized, w,
+                    -Vector3.Cross(Vector3.up, w) - Vector3.up * 0.4f);
+            }
             Toss.Pose();
             if (melee.Knife)
                 melee.HoldKnife();

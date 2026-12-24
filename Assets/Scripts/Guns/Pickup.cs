@@ -6,21 +6,11 @@ namespace Street
     {
         public Transform body;
         public float heal = 45;
-        public Vector2 halfArea = new Vector2(2.4f, 26);
 
         public void Place()
         {
             var p = Player.I.transform.position;
-            for (int i = 0; i < 12; i++)
-            {
-                var t = new Vector3(Random.Range(-halfArea.x, halfArea.x), 0,
-                    Mathf.Clamp(p.z + Random.Range(6f, 14f) * (Random.value < 0.5f ? -1 : 1), -halfArea.y, halfArea.y));
-                if (Vector3.Distance(t, p) > 5)
-                {
-                    transform.position = t;
-                    break;
-                }
-            }
+            transform.position = Town.Spot(p, 6, 15, 0.3f) ?? new Vector3(p.x, 0, p.z);
             gameObject.SetActive(true);
         }
 

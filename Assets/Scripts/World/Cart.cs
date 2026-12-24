@@ -35,14 +35,10 @@ namespace Street
             All.RemoveAll(c => !c);
             for (int tries = 0; All.Count < want && tries < 40; tries++)
             {
-                var at = new Vector3(Random.Range(-4.4f, 4.4f), 0,
-                    Mathf.Clamp(Player.I.transform.position.z + Random.Range(-22f, 22f), -44, 44));
-                if (!NavMesh.SamplePosition(at, out var h, 1, NavMesh.AllAreas)) continue;
-                if (Physics.CheckSphere(h.position + Vector3.up * 0.8f, 0.6f, Layers.World)
-                    || (h.position - Player.I.transform.position).magnitude < 5
-                    || All.Exists(c => (c.transform.position - h.position).sqrMagnitude < 100))
+                if (!(Town.Spot(Player.I.transform.position, 6, 26, 0.6f, 1) is Vector3 at)
+                    || All.Exists(c => (c.transform.position - at).sqrMagnitude < 100))
                     continue;
-                Stock.Make("Cart", h.position, Quaternion.Euler(0, Random.Range(0, 360), 0));
+                Stock.Make("Cart", at, Quaternion.Euler(0, Random.Range(0, 360), 0));
             }
         }
 

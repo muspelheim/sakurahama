@@ -450,9 +450,22 @@ namespace Street
             {
                 next = Time.time + 3.4f;
                 left--;
-                Vector3 dir = Vector3.forward * (Random.value < 0.5f ? 1 : -1);
-                var at = new Vector3(Mathf.Clamp(Me.x + Random.Range(-1.6f, 1.6f), -3.2f, 3.2f), 0,
-                    Mathf.Clamp(Me.z - dir.z * 30, -52, 52));
+                // Down whatever is the longest alley she stands in.
+                Vector3 dir = Vector3.forward, eye = new Vector3(Me.x, 1.4f, Me.z);
+                float back = 0, most = 0;
+                for (int i = 0; i < 8; i++)
+                {
+                    var d = Quaternion.Euler(0, i * 45, 0) * Vector3.forward;
+                    float Free(Vector3 w) => Physics.SphereCast(eye, 0.8f, w, out var h, 31, Layers.Walls, QueryTriggerInteraction.Ignore)
+                        ? h.distance : 31;
+                    float b = Free(-d), all = b + Free(d) + Random.value * 14;
+                    if (b < 9 || all < most) continue;
+                    most = all;
+                    back = b;
+                    dir = d;
+                }
+                var at = new Vector3(Me.x, 0, Me.z) - dir * Mathf.Max(8, back - 1)
+                    + Vector3.Cross(Vector3.up, dir) * Random.Range(-1.2f, 1.2f);
                 var g = Stock.Make("Daruma", at + Vector3.up * R, Quaternion.LookRotation(-dir));
                 if (!g)
                 {
@@ -498,7 +511,9 @@ namespace Street
                 Loose.Kick(new Vector3(p.x, 0, p.z) + b.dir * R * 0.7f, b.dir * Pace);
                 if (Time.frameCount % 4 == 0)
                     Fx.I.Dust(new Vector3(p.x, 0.1f, p.z), 0.9f, 2, new Color(1, 0.96f, 0.92f, 0.8f), 0.35f);
-                if (b.way < 62 && Mathf.Abs(p.z) < 55) continue;
+                if (b.way < 62 && !Physics.Raycast(new Vector3(p.x, 1.4f, p.z), b.dir, R + 0.2f, Layers.Walls,
+                    QueryTriggerInteraction.Ignore))
+                    continue;
                 Fx.I.Dust(p, 2, 16, new Color(1, 0.8f, 0.75f));
                 Object.Destroy(b.t.gameObject);
             }

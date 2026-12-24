@@ -102,7 +102,7 @@ namespace Street
                 var room = new Showroom(this, rt, log);
                 bool Has(string s) => Array.IndexOf(Environment.GetCommandLineArgs(), s) > 0;
                 StartCoroutine(Has("-bodies") ? room.Bodies() : Has("-checks") ? room.Checks() : Has("-street") ? room.Street()
-                    : Has("-toys") ? room.Toys() : Has("-new") ? room.Fresh() : room.Run());
+                    : Has("-map") ? room.Map() : Has("-toys") ? room.Toys() : Has("-new") ? room.Fresh() : room.Run());
                 return;
             }
             foreach (var z in g.Alive) z.GetComponentInChildren<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate;   // nothing is "visible" without a window
@@ -164,10 +164,11 @@ namespace Street
                         if (g.Near) Controls.aFit = true;
                     }
                 }
+                if (!g.ExitOpen) to = Tour(g, me, now) ?? to;
                 goal = to;
-                if (UnityEngine.AI.NavMesh.SamplePosition(me, out var h, 2, -1)
-                    && UnityEngine.AI.NavMesh.SamplePosition(to, out var h2, 2, -1)
-                    && UnityEngine.AI.NavMesh.CalculatePath(h.position, h2.position, -1, path) && path.corners.Length > 1)
+                if (UnityEngine.AI.NavMesh.SamplePosition(me, out var h, 2, Town.Ground)
+                    && UnityEngine.AI.NavMesh.SamplePosition(to, out var h2, 2, Town.Ground)
+                    && UnityEngine.AI.NavMesh.CalculatePath(h.position, h2.position, Town.Ground, path) && path.corners.Length > 1)
                     goal = path.corners[1];
                 goal += Vector3.up * 1.2f;
                 Controls.aMove = Vector2.up;
@@ -197,7 +198,7 @@ namespace Street
             // A new weapon every wave, parts fitted as they come, a jump now and then, the knife at arm's length.
             int arm = force >= 0 ? force : (g.Wave + 2) % 4;
             if ((int)p.gun.kind != arm) Controls.aSlot = arm;
-            if (g.Loose > 0 && now > shotAt - 1) Controls.aFit = true;
+            if (g.Loose > 0 && now > shotAt - 1 && !p.Wire) Controls.aFit = true;
             if (!g.Resting)
                 shopped = false;
             else if (shopped || !g.Closest || g.Break < 8) Controls.aNext = true;
@@ -270,7 +271,7 @@ namespace Street
             if (snap && Array.IndexOf(Environment.GetCommandLineArgs(), "-costs") > 0) log.WriteLine("  " + Costs());
             if (now > end || ((g.State == Game.Phase.Won || g.State == Game.Phase.Lost) && Time.unscaledTime > g.StateTime + 1))
             {
-                log.WriteLine($"END {g.State} t={now:F0} wave={g.Wave} kills={g.Kills} yen={g.Yen} dodges={dodges} perfect={perfects} rage strikes={furies} cans={cans} record={Game.BestWave}/{Game.BestKills} heals={heals} draw={DrawCost():F1}ms frames={frames} legs={Zombie.Legs} arms={Zombie.Arms} falls={Zombie.Falls} crawls={Zombie.Crawls} pounces={Zombie.Pounces} vaults={Zombie.Vaults} throws={Zombie.Throws} trips={Zombie.Trips} covers broken={Cover.Broken} of {Cover.All.Count} events={Trouble.Count} ({string.Join(",", Trouble.Log)}) tandems={Zombie.Tandems} buddy fetched={Buddy.Fetched} tripped={Buddy.Tripped} served={Buddy.Served} slides={slides} throws of rice={pins} grabs={grabs} rides={rides} finishers={finishes} cards={Perks.Active.Count} camera with turning: {jumps} jumps over 1.5 cm, worst {maxPos * 100:F1} cm, {maxAng:F1} deg; rig alone: {rigJumps}, worst {maxRig * 100:F1} cm");
+                log.WriteLine($"END {g.State} t={now:F0} wave={g.Wave} kills={g.Kills} yen={g.Yen} dodges={dodges} perfect={perfects} rage strikes={furies} cans={cans} record={Game.BestWave}/{Game.BestKills} heals={heals} draw={DrawCost():F1}ms frames={frames} legs={Zombie.Legs} arms={Zombie.Arms} falls={Zombie.Falls} crawls={Zombie.Crawls} pounces={Zombie.Pounces} vaults={Zombie.Vaults} throws={Zombie.Throws} trips={Zombie.Trips} covers broken={Cover.Broken} of {Cover.All.Count} events={Trouble.Count} ({string.Join(",", Trouble.Log)}) tandems={Zombie.Tandems} buddy fetched={Buddy.Fetched} tripped={Buddy.Tripped} served={Buddy.Served} slides={slides} throws of rice={pins} grabs={grabs} rides={rides} finishers={finishes} ladders={Climber.Climbs} wires={Zip.Rides}/{Zip.Kicks} stomps={Player.Stomps} dead climbed={Zombie.Climbs} hopped={Zombie.Hops} plunged={Zombie.Plunges} kicked={Ladder.Kicked} train={Crossing.Hits} seen={string.Join("/", seen)} cards={Perks.Active.Count} camera with turning: {jumps} jumps over 1.5 cm, worst {maxPos * 100:F1} cm, {maxAng:F1} deg; rig alone: {rigJumps}, worst {maxRig * 100:F1} cm");
                 enabled = false;
                 if (rounds-- > 0)
                 {
@@ -287,6 +288,66 @@ namespace Street
                 }
                 Application.Quit();
             }
+        }
+
+        float tourAt = 6, tourEnd, aloftAt, leapAt;
+        Vector3? stop;
+        bool pressing;
+        readonly HashSet<Site> seen = new HashSet<Site>();
+
+        /// Sightseeing between fights: up a ladder, along the roofs, down a wire, through the lanes and the squares.
+        Vector3? Tour(Game g, Vector3 me, float now)
+        {
+            seen.Add(Town.At(me));
+            var p = Player.I;
+            if (p.Wire || Stunt.Now) return stop;
+            bool aloft = me.y > 4;
+            if (!aloft) aloftAt = now;
+            if (aloft && now > aloftAt + 9)
+            {
+                // Long enough up here: off the edge towards the street.
+                if (now > leapAt)
+                {
+                    leapAt = now + 0.9f;
+                    Controls.aJump = true;
+                }
+                return new Vector3(0, 0, me.z);
+            }
+            if (now > tourAt && (!stop.HasValue || aloft))
+            {
+                tourAt = now + 28;
+                tourEnd = now + 16;
+                pressing = true;
+                if (aloft)
+                {
+                    Zip z = null;
+                    foreach (var q in FindObjectsByType<Zip>(FindObjectsSortMode.None))
+                        if (Town.Walk(me, q.a + Vector3.down * 2.7f, Town.Ground) >= 0) z = q;
+                    stop = z ? z.a + Vector3.down * 2.7f : (Vector3?)null;
+                }
+                else if (UnityEngine.Random.value < 0.6f)
+                    stop = Ladder.All.Where(l => l.foot.y < 1).OrderBy(l =>
+                        (l.foot - me).sqrMagnitude).Skip(UnityEngine.Random.Range(0, 2)).First().foot;
+                else
+                {
+                    pressing = false;
+                    stop = new[] { Town.Middle(Site.Market), Town.Middle(Site.Station), new Vector3(15.4f, 0, me.z),
+                        new Vector3(-15.4f, 0, me.z) }[UnityEngine.Random.Range(0, 4)];
+                }
+            }
+            if (!stop.HasValue) return null;
+            Vector3 d = stop.Value - me;
+            d.y = 0;
+            if (now > tourEnd || d.magnitude < 0.9f)
+            {
+                if (pressing && d.magnitude < 1.4f && Handle.Best)
+                {
+                    Controls.aFit = true;
+                    tourAt = now + (Handle.Best.GetComponent<Ladder>() ? 1.8f : 24);
+                }
+                stop = null;
+            }
+            return stop;
         }
 
         float slideAt = 12, pinAt = 8, pinUntil, grabAt = 5, rideAt = 15, rideUntil;

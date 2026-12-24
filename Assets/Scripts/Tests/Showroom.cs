@@ -807,22 +807,26 @@ namespace Street
             log.WriteLine($"HIT SHAPES cover {100f * both / all:F1}%, empty {100f * (shape - both) / shape:F1}%");
             Clear();
 
-            var cc = P.GetComponent<CharacterController>();
+            // Runs and jumps blindly from every corner of the town: nobody may fall out of it or get stuck where there is no way back.
             int bad = 0, runs = 0;
             float far = 0;
-            for (float z = -58; z <= 58; z += 4)
-                foreach (float yaw in new[] { 90f, 270f, 55f, 305f, 125f, 235f, 0f, 180f })
+            var starts = new System.Collections.Generic.List<Vector3>();
+            for (float z = -58; z <= 70; z += 5.5f)
+                for (float x = -44; x <= 47; x += 5.2f)
+                    foreach (float y in new[] { 0.2f, 1, 6.6f, 9.6f })
+                        if (UnityEngine.AI.NavMesh.SamplePosition(new Vector3(x, y, z), out var h, y > 3 ? 1.2f : 0.6f, -1)
+                            && !starts.Exists(s => (s - h.position).sqrMagnitude < 4))
+                            starts.Add(h.position);
+            foreach (var s in starts)
+            {
+                float turn = Random.Range(0, 60);
+                for (int k = 0; k < 3; k++)
                 {
-                    if (yaw % 180 == 0 && Mathf.Abs(z) < 50) continue;
-                    if (!UnityEngine.AI.NavMesh.SamplePosition(new Vector3(0, 0, z), out var h, 6, -1)) continue;
-                    cc.enabled = false;
-                    P.transform.position = h.position + Vector3.up * 0.05f;
-                    cc.enabled = true;
-                    P.rig.yaw = yaw;
+                    Put(s + Vector3.up * 0.05f, turn + k * 120);
                     P.Heal(100);
                     Controls.aMove = Vector2.up;
                     Controls.aSprint = true;
-                    float end = Time.time + 3;
+                    float end = Time.time + 2.6f;
                     int f = 0;
                     while (Time.time < end)
                     {
@@ -830,16 +834,20 @@ namespace Street
                         yield return new WaitForEndOfFrame();
                     }
                     Controls.aJump = false;
+                    Controls.aMove = Vector2.zero;
+                    end = Time.time + 1.5f;
+                    while (Time.time < end && !P.Grounded) yield return new WaitForEndOfFrame();
                     var p = P.transform.position;
                     runs++;
                     far = Mathf.Max(far, Mathf.Abs(p.x));
-                    if (Mathf.Abs(p.x) > 13.5f || p.y > 1.6f || p.y < -0.3f || p.z > 71 || p.z < -60.4f)
-                    {
-                        bad++;
-                        log.WriteLine($"  ran from z={z} yaw={yaw} to {p}");
-                    }
+                    bool lost = p.y < -0.3f || p.z > Town.Sea || p.z < Town.South - 0.2f, cut = Town.Walk(p, new Vector3(0, 0, 0)) < 0;
+                    if (!lost && !cut) continue;
+                    bad++;
+                    log.WriteLine($"  {(lost ? "LOST" : "no way back")}: from {s} yaw={turn + k * 120:F0} to {p}");
                 }
-            log.WriteLine($"EDGES {runs} runs, {bad} left the street or climbed, widest x={far:F1}");
+            }
+            Controls.aSprint = false;
+            log.WriteLine($"EDGES {runs} runs from {starts.Count} places, {bad} bad, widest x={far:F1}");
             log.WriteLine("END checks");
             Application.Quit();
         }

@@ -34,6 +34,7 @@ namespace Street
             nav.angularSpeed = 620;
             nav.acceleration = 26;
             nav.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+            nav.areaMask = Town.Ground;   // ladders are for people
         }
 
         protected void Go(Vector3 to, float v)

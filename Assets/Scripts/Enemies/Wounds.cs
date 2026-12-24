@@ -232,7 +232,8 @@ namespace Street
             Falls++;
             Vector3 run = flying ? flyVel : nav.enabled ? nav.velocity : Vector3.zero;
             lastGood = Ground(transform.position);
-            flying = false;
+            flying = tumbling = false;
+            Rungs = null;
             pose = Pose.Down;
             downAt = now;
             downFor = seconds;
@@ -275,6 +276,7 @@ namespace Street
             float t = now - downAt;
             Vector3 v = bodies[0].linearVelocity, at = bodies[0].position;
             float fast = v.magnitude;
+            if (at.y < lastGood.y - 0.9f && landed == 0) lastGood = Ground(at);   // off a roof
             if (landed == 0 && t > 0.12f && at.y < lastGood.y + 0.42f * Size + (t > 1.4f ? 9 : 0)) Thud(v, now);
             if (t < 1.3f && fast > (Big ? 1.5f : 3.4f) && Time.frameCount % 3 == 0)
                 foreach (var z in Game.I.Alive)
@@ -362,8 +364,7 @@ namespace Street
                     b.gameObject.layer = Layers.Enemy;
                 }
             if (belly) belly.layer = Layers.Enemy;
-            Vector3 spot = UnityEngine.AI.NavMesh.SamplePosition(new Vector3(h.x, lastGood.y, h.z), out var hit, 3, -1) ? hit.position
-                : lastGood;
+            Vector3 spot = UnityEngine.AI.NavMesh.SamplePosition(Ground(h), out var hit, 3, -1) ? hit.position : lastGood;
             bool stand = !Legless;
             if (stand && back) dir = -dir;
             transform.SetPositionAndRotation(spot, Quaternion.LookRotation(dir));
@@ -391,6 +392,7 @@ namespace Street
                 easeFor = 0.5f;
                 stunned = Time.time + 0.45f;
                 nav.speed = 1;
+                if (!Big) nav.areaMask = Town.Ground | 1 << Town.Plunge;   // no legs, no ladders; down is always possible
                 nav.radius = Big ? 0.8f : 0.4f;
                 nav.avoidancePriority = Random.Range(60, 90);
             }
@@ -511,6 +513,14 @@ namespace Street
             to.y = 0;
             float dist = to.magnitude;
             bool busy = now < stunned || now < attackEnd || p.Dead || !Game.Playing || Stuck || Blinded || Dancing;
+            if (nav.enabled && nav.isOnOffMeshLink)
+            {
+                Plunges++;
+                Fall(Vector3.ProjectOnPlane(nav.currentOffMeshLinkData.endPos - transform.position, Vector3.up).normalized * 3.2f
+                    + Vector3.up * 3.2f, 0.8f);
+                return;
+            }
+            if (Mathf.Abs(above) > 2.2f) dist = Mathf.Max(dist, 6);
             if (Special(p, to, dist, now)) busy = true;
             Bleed();
             if (!Alive) return;

@@ -65,6 +65,8 @@ namespace Street
             speed = (Random.Range(b0.slow, b0.fast) + Mathf.Min(wave, 12) * 0.06f) * tune.foeSpeed;
             Hp = MaxHp = (b0.hp + wave * b0.more) * tune.foeHp * (Big ? Part.hp : 1);
             nav.speed = speed;
+            nav.autoTraverseOffMeshLink = false;
+            nav.areaMask = Big ? Town.Ground : UnityEngine.AI.NavMesh.AllAreas;   // he does not queue for ladders, he leaps
             nav.acceleration = 14;
             nav.angularSpeed = 260;
             nav.stoppingDistance = 0.75f;
@@ -95,6 +97,7 @@ namespace Street
             Flesh?.Flush();
             Hold();
             Shape();
+            Cling();
             Gleaming();
             Update_Mark();
         }
@@ -154,12 +157,13 @@ namespace Street
                 Ride(p, now);
                 return;
             }
-            if (Fly(p, now)) return;
+            if (Fly(p, now) || Travel(now)) return;
             if (Mood(p, now)) return;
             Vector3 to = p.transform.position - transform.position;
             float above = to.y;
             to.y = 0;
             float dist = to.magnitude;
+            if (Mathf.Abs(above) > 2.2f) dist = Mathf.Max(dist, 6) + Mathf.Abs(above);   // another floor
             Queue(dist, now);
             bool busy = now < stunned || now < attackEnd || p.Dead || !Game.Playing || Stuck;
 
@@ -336,6 +340,11 @@ namespace Street
                     Gore.I.Guts(bodies[0].transform, belly, null, Vector3.zero, transform.forward + b.dir, 9);
                 }
             }
+            if (Rungs && (edge || b.style == Style.Shot || Random.value < 0.4f))
+            {
+                Fall(b.dir * 2 + Rungs.away * 2.2f + Vector3.up, 1.2f, b.point);
+                return;
+            }
             if (pose != Pose.Up)
             {
                 if (pose == Pose.Crawl || pose == Pose.Ride)
@@ -391,7 +400,8 @@ namespace Street
                 Light(b.fate ? 0.02f : b.style == Style.Blade || b.style == Style.Knife ? 0.75f : 0.35f);
             Vector3 v = flying ? flyVel : nav.enabled ? nav.velocity : Vector3.zero;
             bool loose = pose == Pose.Down;
-            flying = false;
+            flying = tumbling = false;
+            Rungs = null;
             DropHeld();
             nav.enabled = false;
             anim.enabled = false;

@@ -76,6 +76,8 @@ namespace Street
                 Physics.IgnoreLayerCollision(a, b);
             exitRing.SetActive(false);
             kit.gameObject.SetActive(false);
+            UnityEngine.AI.NavMesh.SetAreaCost(Town.Climb, 2);
+            UnityEngine.AI.NavMesh.SetAreaCost(Town.Hop, 1.5f);
             Shader.SetGlobalFloat("_StreetNight", festival ? 1 : 0);
             Shader.SetGlobalFloat("_StreetStage", 0);
             gameObject.AddComponent<Trouble>();
@@ -236,7 +238,9 @@ namespace Street
             if (Controls.Fit && !Stunt.Now)
             {
                 var grip = Handle.Best;
-                if (Cart.Ridden)
+                if (Player.I.Wire)
+                    Player.I.LetGo(2);
+                else if (Cart.Ridden)
                     Cart.Ridden.Off();
                 else if (grip)
                     grip.use();
@@ -481,7 +485,8 @@ namespace Street
             float r = Random.value;
             toSpawn--;
             spawned++;
-            if (Wave >= 2 && r < 0.15f && k != ZombieKind.Bomber && k != ZombieKind.Spitter && Drop(me, k)) return;
+            if (Wave >= 2 && r < (me.y > 4 ? 0.4f : 0.15f) && k != ZombieKind.Bomber && k != ZombieKind.Spitter && Drop(me, k))
+                return;
             if (!cluster) cluster = Gate(me, 13);
             var o = Random.insideUnitCircle * 1.4f;
             var pos = cluster.position + new Vector3(o.x, 0, o.y);
@@ -519,14 +524,20 @@ namespace Street
         /// One falls off a roof near her, lies there for a moment and gets up.
         public Zombie Drop(Vector3 me, ZombieKind k)
         {
-            for (int i = 0; i < 8; i++)
+            // She is up there herself: the crows bring one.
+            if (me.y > 4 && Town.Spot(me, 6, 15, 0.3f, 16, false) is Vector3 roof && roof.y > 4)
             {
-                float s = Random.value < 0.5f ? -1 : 1;
-                var at = new Vector3(s * Random.Range(4.7f, 5.2f), 0,
-                    Mathf.Clamp(me.z + Random.Range(4f, 13f) * (Random.value < 0.5f ? -1 : 1), -50, 50));
-                if (!(Reachable(at, me) is Vector3 p)) continue;
+                var c = Create(k, roof, me, Random.Range(0, prefabs.Length));
+                c.DropIn(Random.Range(5f, 7f), new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f)));
+                Hud.I?.Shout("カラス便", roof + Vector3.up * 3, 1.6f);
+                return c;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                if (!Town.Edge(me, out var at, out var way) || (new Vector3(at.x, me.y, at.z) - me).magnitude < 3.5f) continue;
+                if (!(Reachable(new Vector3(at.x, 0.1f, at.z), me) is Vector3 p)) continue;
                 var z = Create(k, p, me, Random.Range(0, prefabs.Length));
-                z.DropIn(Random.Range(5.6f, 7.4f), new Vector3(-s * Random.Range(1.2f, 2.8f), 0.5f, Random.Range(-1f, 1f)));
+                z.DropIn(at.y - p.y + 0.1f, way * Random.Range(1.2f, 2.8f) + new Vector3(0, 0.5f, Random.Range(-1f, 1f)));
                 return z;
             }
             return null;
@@ -568,18 +579,11 @@ namespace Street
         public Zombie Runaway()
         {
             Vector3 me = Player.I.transform.position;
-            for (int i = 0; i < 30; i++)
-            {
-                var at = new Vector3(Random.Range(-2.5f, 2.5f), 0, me.z + Random.Range(9f, 15f) * (Random.value < 0.5f ? -1 : 1));
-                if (Mathf.Abs(at.z) < 48 && Reachable(at, me) is Vector3 p)
-                {
-                    var z = Create(ZombieKind.Walker, p, me, Random.Range(0, prefabs.Length));
-                    z.Gild();
-                    Fx.I.Glitter(p + Vector3.up, new Color(1, 0.88f, 0.35f), 40, 4);
-                    return z;
-                }
-            }
-            return null;
+            if (!(Town.Spot(me, 9, 15, 0.4f, 40) is Vector3 p)) return null;
+            var z = Create(ZombieKind.Walker, p, me, Random.Range(0, prefabs.Length));
+            z.Gild();
+            Fx.I.Glitter(p + Vector3.up, new Color(1, 0.88f, 0.35f), 40, 4);
+            return z;
         }
 
         /// For the gallery: this one is the boss.

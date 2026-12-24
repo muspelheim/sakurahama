@@ -1,203 +1,133 @@
-# Sakurahama
+<p align="center">
+  <img src="docs/img/banner.jpg" alt="Mio raises two frozen tuna under the sakura on the shopping street of Sakurahama" width="100%">
+</p>
 
-Шутер от третьего лица, который всерьёз притворяется аниме: торговая улица, сакура, зомби с офисными проблемами и тайные техники, названные в честь вторничной распродажи.
+<p align="center">
+  <b>A third-person shooter that seriously thinks it is an anime.</b><br>
+  A Japanese shopping street, sakura, zombies with office problems,<br>
+  and secret techniques named after the Tuesday sale.
+</p>
 
-Две карты. Днём пять волн и управляющий у храма, потом выход по лестнице. Ночью фестиваль без конца, на нём идёт счёт на рекорд. Карта переключается на стартовом экране клавишей N.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-db1a6b" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Unity-6000.3-222222?logo=unity" alt="Unity 6000.3">
+  <img src="https://img.shields.io/badge/platform-Windows-0078d4" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/purchased%20assets-0-ff9ec7" alt="Purchased assets: 0">
+</p>
 
-## Управление
+<p align="center">
+  <b>English</b> · <a href="README.ru.md">Русский</a>
+</p>
 
-| Клавиша | Действие |
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Sword strike, the frozen tuna, the express train and a rage technique" width="720"></a><br>
+  <a href="docs/demo.mp4"><b>▶ Watch the full demo with sound, 54 seconds</b></a>
+</p>
+
+> [!WARNING]
+> Cartoon blood, flying limbs and bright flashes.
+
+## What is going on
+
+Mio went out for a melonpan. The street had other plans.
+
+**By day** there are five waves, a manager at the shrine and a way out up the stairs. **By night** there is a festival that never ends and a record to beat.
+
+|  |  |
 |---|---|
-| WASD, Shift, пробел | идти, бежать, прыгать. Бежать можно и без Shift: дважды нажать W и держать |
-| Мышь | смотреть |
-| Левая кнопка | стрелять, мечами рубить |
-| Правая кнопка | целиться, мечами закрываться |
-| Ctrl | рывок, он же вырывает из рук ползуна |
-| C | присесть за укрытием, прицел сам поднимает |
-| Shift + C | подкат, в подкате можно стрелять |
-| X | удар ярости, когда шкала полная |
-| V или средняя кнопка | удар танто, над упавшим или стоящим на колене боссом это добивание |
-| G | держать и отпустить: бросить онигири, колесо меняет начинку |
-| T | поднять то, что лежит рядом, и бросить |
-| E | всё остальное: лестница, провод, тележка, табличка, рычаг, деталь, автомат, собака |
-| 1, 2, колесо или Q | пистолет, тяжёлое оружие, сменить одно на другое |
-| R | зарядить |
-| N | начать следующую волну, не дожидаясь конца перерыва |
-| Tab | экран апгрейда |
-| F | развернуться к ближайшей угрозе |
-| M | звук |
-| Esc | пауза |
+| <img src="docs/img/slash.jpg" alt="Sword strike"> | <img src="docs/img/rage.jpg" alt="Rage technique"> |
+| **Fight.** A pistol plus one heavy weapon: shotgun, rifle or twin swords. Tanto, dodge, slide, finishers. | **Rage.** A full bar buys one strike: the eyes, the name of the technique, silence, and then everybody falls apart. |
+| <img src="docs/img/market.jpg" alt="Zip line to the market"> | <img src="docs/img/train.jpg" alt="The express train"> |
+| **The town.** Back lanes, a market, a station, roofs, ladders and zip lines. | **The express.** Pull the lever on the platform. It hits everyone on the tracks, Mio included. |
+| <img src="docs/img/tuna.jpg" alt="Two frozen tuna"> | <img src="docs/img/cards.jpg" alt="Three cards"> |
+| **Evolution.** A maxed-out weapon turns into something else. The swords turn into two frozen tuna. | **Cards.** One of three between the waves, and every one has a catch. |
+| <img src="docs/img/karaoke.jpg" alt="Karaoke boss"> | <img src="docs/img/director.jpg" alt="The director in a robot of vending machines"> |
+| **Hamada, legend of karaoke,** attacks on the beat of the music. | **Director Tokugawa** sits in a robot made of vending machines. It comes apart. |
+| <img src="docs/img/granny.jpg" alt="Granny hits with her bag"> | <img src="docs/img/shrine.jpg" alt="The walking shrine"> |
+| **Errands.** See grandma to the station. She fights with her bag. | **More errands.** The bearers are ill, so the shrine walks home by itself. |
+| <img src="docs/img/cart.jpg" alt="Ramming with a shopping cart"> | <img src="docs/img/night.jpg" alt="Night festival"> |
+| **Useful junk.** Shopping carts, spilled ramen, crates of fireworks, somebody's leg. | **The night festival** with a vending machine for a friend. |
 
-Пока окно игры активно, пробел с любыми модификаторами достаётся только ей. Программы диктовки, которые ждут Shift + пробел или Ctrl + пробел, в это время молчат, а в других окнах работают как обычно.
+Also inside:
 
-Геймпад подключён в коде, но на настоящем геймпаде игра не проверена.
+- **Wounds matter.** A shot knee limps, a lost leg crawls, a flying body knocks down its neighbours. Bosses too.
+- **Onigiri grenades:** tuna explodes, wasabi blinds, mochi glues, a lucky cat gathers a crowd.
+- **Fifteen events** in the middle of a wave: rush hour, a pigeon conspiracy, zero gravity, the tax office, a kaiju foot.
+- **A shiba** on the payroll. It brings parts and trips zombies. You can pet it.
+- **A work record** between runs: the higher the position, the better the start.
 
-## Город
+## Controls
 
-За лавками есть задние улочки, поэтому толпу можно обойти. С улицы попадаешь на рынок с караоке-сценой или на станцию с платформой.
-
-На крыши ведут лестницы. С крыши на крышу прыгают, вниз съезжают по проводам. Прыжок на толпу сверху сбивает её с ног. Зомби тоже лазают: лестницу можно отпихнуть ногой, пока они на ней.
-
-Рычаг на платформе вызывает экспресс. Поезд сносит всех на путях, боссу делает очень больно, Мио тоже.
-
-## Волны бывают разные
-
-- **Развилка.** После второй волны, а ночью каждую пятую, перед Мио встают две таблички. На рынке ждёт караоке-босс, награда детали и онигири. На станции директор в роботе, награда иены и лишняя карта.
-- **Задание.** Четвёртая волна днём и каждая пятая ночью. Нужно довести микоси до храма, отстоять киоск с мелонпаном или проводить бабушку. Зомби идут за целью, а не за Мио, и не кончаются, пока дело не сделано. Бабушка дерётся сумкой.
-- **Карты.** Между волнами дают одну из трёх. В каждой есть подвох.
-- **События.** Их пятнадцать: дождь из сотрудников, час пик, золотой сотрудник, посылка, распродажа, тайфун, нога кайдзю, заговор голубей, радиогимнастика, невесомость, дарума, дождь из онигири, налоговая, чёрно-белое кино и затмение.
-
-## Оружие
-
-С собой пистолет и одно тяжёлое: дробовик, винтовка или два меча. Тяжёлое выбирается на стартовом экране, потом его можно обменять в автомате за ¥500.
-
-Зомби роняют детали, ещё две дают после каждой волны. У каждого оружия четыре места по три уровня.
-
-| Деталь | Огнестрельное | Мечи |
-|---|---|---|
-| Красная | мощность | мощность |
-| Жёлтая | скорострельность | скорость удара |
-| Синяя | обойма | длина клинка |
-| Зелёная | скорость перезарядки | ширина взмаха |
-
-`E` вставляет деталь прямо в бою, это занимает около секунды. Выстрел или полученный удар прерывает вставку, деталь при этом не теряется.
-
-Когда все четыре места заполнены до конца, оружие превращается:
-
-| Было | Стало |
+| Key | Action |
 |---|---|
-| Пистолет | Великая печать главного офиса |
-| Дробовик | Дракон летнего фейерверка |
-| Винтовка | Синкансэн по расписанию |
-| Мечи | Два замороженных тунца |
+| WASD, Shift, Space | walk, run, jump. A double tap on W also runs |
+| Left / right mouse button | shoot or slash / aim or guard |
+| Ctrl | dodge |
+| C, Shift + C | crouch behind cover, slide |
+| X | rage technique |
+| V | tanto, or a finisher over a fallen enemy |
+| G, wheel | hold and let go to throw an onigiri, choose the filling |
+| T | pick up what lies near, throw it |
+| E | everything else: ladder, wire, cart, lever, part, vending machine, dog |
+| 1, 2, Q | pistol, heavy weapon, swap |
+| R, F, Tab | reload, turn to the nearest threat, upgrades |
+| N, M, Esc | next wave (map on the title screen), sound, pause |
 
-Среди карт попадаются странные детали: зубья цепной пилы, попрыгунчики с рикошетом, битая посуда вместо осколков, самонаводящиеся карпы и голодная обойма, которая откусывает голову и этим перезаряжается.
+The story lines in the game are in Russian, the shouts are in Japanese, the short labels are in English.
 
-## Онигири, хлам и ловушки
+## Build it
 
-Онигири четыре: тунец взрывается, васаби заставляет всех бежать вслепую, моти приклеивает к земле, кот-приманка собирает толпу вокруг себя.
-
-Бросать можно конусы, ящики, табуретки и чужие ноги, в том числе в их владельца. По городу расставлены ловушки: разлитый рамен, фугу и ящики с фейерверками. На тележке из супермаркета можно разогнаться и таранить.
-
-## Ярость и рывок
-
-Убийства, особенно серией, заполняют розовую шкалу под здоровьем. Полная шкала даёт один удар: врезка с глазами, название техники, рывок сквозь толпу, тишина, и только потом все разваливаются.
-
-Рывок уводит от удара. Если нажать в последний момент, время замедляется, а шкала ярости подрастает.
-
-## Напарник
-
-Днём за Мио ходит шиба-ину: приносит детали и роняет зомби. Ночью ходит автомат с газировкой, он кидает в зомби горячий кофе, а в Мио газировку, и работает как магазин.
-
-## Ноги, руки и физика
-
-Раны меняют врага, а не только снимают здоровье.
-
-- Раненая нога хромает. Бегун с простреленной ногой летит носом в асфальт.
-- Оторванная нога роняет зомби, дальше он ползёт на руках, оставляет след и хватает за щиколотки. Без ног и рук он извивается и кусается.
-- Дробовик, взрыв или серия попаданий сбивают с ног. Упавший лежит, потом встаёт. Некоторые притворяются мёртвыми.
-- Летящее тело сбивает соседей.
-
-У управляющего то же самое, только громче. Прострелите ему ногу, и он встанет на колено, в это время урон в полтора раза выше. Оторвите её, и он рухнет, а дальше поползёт: бьёт ладонью, скользит на животе по красной дорожке, бросает автоматы с газировкой. Без правой руки он бьёт головой.
-
-## Укрытия
-
-На дороге стоят ящики из-под пива, дорожное ограждение с лягушками, перевёрнутые столы, газовые баллоны, а днём ещё два грузовичка. Укрытие принимает на себя плевки, броски, когти и ударную волну, пока не развалится. Поверх него можно стрелять: прицел поднимает из приседа.
-
-Зомби перелезают через укрытия, рабочие их ломают, управляющий сносит с ходу. Баллоны прятаться не помогают, они взрываются. Между волнами дорожная служба всё чинит. Грузовички не ломаются.
-
-## Кто приходит
-
-- **Бегун** приседает и прыгает. Если промахнулся, лежит на дороге, это лучший момент.
-- **Рабочий** в каске швыряет дорожные конусы и ломает укрытия.
-- **Сато «Всё включено»** толстый. Подойдёт, покраснеет и взорвётся. Соседей тоже взорвёт, этим можно пользоваться.
-- **Танака с третьей вечеринки** держит дистанцию и плюётся. На луже стоять нельзя.
-- **Самурай на полставки** в броне. Пластины сначала сбиваются, часть пуль он отбивает клинком, но не те, что летят по ногам. Блеск на клинке значит, что пора уклоняться.
-- **Тандем.** Безногий залезает на плечи безрукому, и дальше они дерутся вдвоём.
-- **Управляющий** ждёт у храма на последней волне.
-- **Начальник Хамада, легенда караоке** бьёт в ритм музыки. Ноты видно заранее.
-- **Директор Токугава** сидит в роботе из автоматов с газировкой. Робота можно разобрать по частям.
-
-Ночью боссы приходят каждую пятую волну по очереди.
-
-## Автоматы с газировкой
-
-Между волнами 30 секунд перерыва, и автоматы работают как магазин. Иены падают за убитых.
-
-| Банка | Цена | Что делает |
-|---|---|---|
-| Melon Soda | ¥400 | +60 здоровья |
-| Oolong of Wrath | ¥700 | половина шкалы ярости |
-| Overtime Energy | ¥900 | урон ×1,5 на следующую волну |
-| Hot Corn Potage | ¥1000 | +20 к запасу здоровья навсегда |
-| Mystery Part | ¥600 | деталь для оружия |
-| Weapon Trade-In | ¥500 | обмен тяжёлого оружия |
-
-## Трудовая книжка
-
-Между играми сохраняются смены, убитые, боссы, выполненные задания, рекорд фестиваля и должность. Чем выше должность, тем больше денег, онигири, деталей и карт в начале смены. Файл называется `work.json` и лежит в папке данных игры, удалите его, чтобы начать с нуля.
-
-## Папки
-
-`Play` это текущий релиз, `Old` предыдущий.
-
-## Запуск без звука
+You need Windows and Unity 6000.3.12f1 with any licence, the free Personal one is enough. The download is about 280 MB.
 
 ```powershell
-.\Play\Sakurahama.exe -mute
+git clone https://github.com/muspelheim/sakurahama.git
+cd sakurahama
+powershell -ExecutionPolicy Bypass -File Tools\build.ps1 -Only Build
 ```
 
-Первое нажатие M включает звук обратно.
+The game appears in `Build\Sakurahama.exe`. If Unity is installed elsewhere, add `-Unity "path\to\Unity.exe"`. Keep the folder path short: Windows does not start programs whose path is longer than 260 characters.
 
-## Сборка
+`-mute` starts the game without sound, the first M brings it back.
 
-Нужны Unity 6000.3.12f1 и вход в Unity Hub с бесплатной лицензией Personal.
+## How it is made
+
+There are no hand-placed scenes. The street, the shops, the weapons, the bosses' costumes and most props are generated by C# in `Assets/Editor`, sound effects are synthesised at start-up. Scenes can still be edited by hand, and a rebuild keeps the edits.
+
+| `Assets/Scripts` | What is inside |
+|---|---|
+| `Core` | flow of the game, clocks, controls, texts, saves |
+| `Heroine` | Mio: movement, camera, rage, finishers, evolution |
+| `Guns` | weapons, grenades, throwing, parts |
+| `Enemies` | zombies, wounds, moods, bosses |
+| `Perks` | the effects layer: cards and strange parts |
+| `Events` | mid-wave events and errands |
+| `World` | the town, train, ladders, wires, traps, cart, buddy |
+| `Screen`, `Show` | everything over the picture; particles, blood, sound, music |
+| `Tests` | a bot that plays the game, staged shots, the film camera |
+
+Adding things is short work:
+
+- **A card or a strange part:** one entry in `Perks/Cards.cs` or `Perks/Quirks.cs`.
+- **An event:** a class derived from `Mess` and a line in `Events/Trouble.cs`.
+- **An errand:** a class derived from `Errand` in `Events/Errand.cs`.
+- **A zombie or a boss:** an entry in `Enemies/Breed.cs` or `Enemies/Role.cs`.
+
+The bot plays without a window and writes a log and pictures:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File Tools\build.ps1
+.\Build\Sakurahama.exe -batchmode -autotest AutoTest 240 -healed
 ```
 
-Скрипт настраивает проект, строит обе сцены, снимает кадры в `Stills` и собирает `Build\Sakurahama.exe`.
-С ключом `-Test` он ещё запускает бота, который играет сам, без окна и звука, и пишет кадры и журнал в `AutoTest`. Ключ бота `-night` запускает фестиваль.
+The demo above was also played by the bot. [Tools/trailer.txt](Tools/trailer.txt) lists the cuts, `Assets/Editor/Trailer.cs` puts them on the beat.
 
-В редакторе те же шаги лежат в меню Street. Сцены: `Assets/Scenes/Street.unity` и `Assets/Scenes/Festival.unity`, обе создаёт скрипт.
+## Credits
 
-### Правки руками
+Characters are VRoid samples by pixiv, animations are by Quaternius, `.vrm` loading is UniVRM, the font is M PLUS Rounded 1c. Music by HydroGene, playgb.com, ISAo (airyluvs.com) and David McKee (ViRiX). Links and licences are in [CREDITS.md](CREDITS.md).
 
-Сцену можно править в Unity, пересборка это сохранит.
+The idea and the mood come from a video by AmirMushich. None of that game's code, models or textures are used here.
 
-- Новое кладите под объект `Handmade`.
-- Готовые предметы города можно двигать, поворачивать, менять в размере и выключать.
-- Сохраните сцену. Пункт меню `Street / Keep my changes to this scene` сразу покажет, сколько правок запомнено.
+The code was written together with [Claude Code](https://claude.com/claude-code).
 
-Люди, камера и правила игры собираются кодом, их правки в сцене не сохранятся.
+## License
 
-### Где что лежит
-
-| Папка в `Assets/Scripts` | Что внутри |
-|---|---|
-| `Core` | ход игры, часы, управление, тексты, сохранение |
-| `Heroine` | Мио: движение, камера, ярость, добивания, превращение оружия |
-| `Guns` | оружие, гранаты, броски, детали |
-| `Enemies` | зомби, раны, настроения, боссы |
-| `Perks` | слой эффектов: карты и странные детали |
-| `Events` | события посреди волны и задания |
-| `World` | город, поезд, лестницы, провода, ловушки, тележка, напарник |
-| `Screen` | всё, что рисуется поверх картинки |
-| `Show` | частицы, кровь, звук, музыка |
-| `Tests` | бот и проверочные съёмки |
-
-`Assets/Editor` строит модели, персонажей и сам город.
-
-### Как добавить новое
-
-- **Карту или деталь с характером:** одна запись в `Perks/Cards.cs` или `Perks/Quirks.cs`. Эффект подписывается на готовые моменты: выстрел, попадание, убийство, начало волны.
-- **Событие:** класс от `Mess` в `Events/Weird.cs` и строка в таблице в `Events/Trouble.cs`.
-- **Задание:** класс от `Errand` в `Events/Errand.cs` и строка в списке `all`.
-- **Босса:** запись в `Enemies/Role.cs` и свой файл рядом с `Singer.cs`.
-- **Вид зомби:** запись в `Enemies/Breed.cs`.
-
-Код форматирует `bash Tools/tidy.sh`. История версий лежит в git прямо в этой папке.
-
-Путь к собранной игре должен быть короче 260 знаков, иначе Windows не даёт ей запуститься.
-Авторы музыки, моделей и анимаций перечислены в `CREDITS.md`, при распространении игры этот список нужно оставлять.
+The code and everything made for this project are under [GPL-3.0](LICENSE). Third-party assets keep their own licences, see [CREDITS.md](CREDITS.md).

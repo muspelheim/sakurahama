@@ -127,6 +127,9 @@ namespace Street.EditorTools
             Scene(hero, zs);
         }
 
+        /// For Tools/build.ps1 -Only Cut.
+        public static void Cut() => Trailer.Run();
+
         [MenuItem("Street/2b Rebuild the street only")] public static void Remake() =>
             Scene(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Mio.prefab"),
             Directory.GetFiles("Assets/Prefabs", "Zombie *.prefab").OrderBy(x => x).Select(x =>

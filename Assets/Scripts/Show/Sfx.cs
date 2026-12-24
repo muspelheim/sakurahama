@@ -11,6 +11,8 @@ namespace Street
         public static AudioClip Voice, Shot, Pump, Insert, Splat, Groan, Step, Bell, Chime, Hurt, Kill, Sea, Rumble, Pistol, Rifle,
             MagOut, Swing, Slice, Gush, Unsheathe, Clang, Jump, Land, Pick, Fit, Dash, Slow, Click, Boom, Crackle, Spit, Roar, Coin,
             Can, Taiko, Ting, Meow, Saw, Whistle, Horn, Bark;
+        /// For whoever writes down what was played, and where from.
+        public static event Action<AudioClip, Vector3, float, float> Heard;
         static AudioSource[] pool;
         static int next;
 
@@ -256,6 +258,7 @@ namespace Street
             v.volume = vol;
             v.pitch = pitch;
             v.Play();
+            Heard?.Invoke(c, at, vol, pitch);
         }
 
         public static AudioSource Loop(GameObject g, AudioClip c, float vol, float range)

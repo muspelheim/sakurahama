@@ -22,6 +22,7 @@ namespace Street
         int rounds;
         StreamWriter log;
         RenderTexture rt;
+        Film film;
         Zombie target;
         Vector3 c0, c1, v0, v1, o0, o1, aim;
         float y0, y1, maxPos, maxAng, maxRig;
@@ -84,7 +85,13 @@ namespace Street
             }
             if (!rt)
             {
-                rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                rt = new RenderTexture(Film.On ? 1920 : 1600, Film.On ? 1080 : 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                if (Film.On && !film)
+                {
+                    film = gameObject.AddComponent<Film>();
+                    film.dir = this.dir;
+                }
+                if (film) film.rt = rt;
                 p.rig.cam.targetTexture = rt;
                 var cv = FindAnyObjectByType<Hud>().GetComponent<Canvas>();
                 if (cv)
@@ -517,6 +524,11 @@ namespace Street
 
         internal void Snap(string name)
         {
+            if (film)
+            {
+                log.WriteLine($"film {Film.Frame} {name}");
+                return;
+            }
             var old = RenderTexture.active;
             RenderTexture.active = rt;
             var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
